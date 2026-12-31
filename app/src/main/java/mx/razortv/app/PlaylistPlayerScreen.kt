@@ -72,7 +72,7 @@ internal fun PlaylistPlayerScreen(section: String) {
                 }
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     if (playbackState == Player.STATE_BUFFERING) status = "Conectando con la señal…"
-                    if (playbackState == Player.STATE_READY) status = "Reproduciendo: $currentTitle"
+                    if (playbackState == Player.STATE_READY) status = ""
                 }
             })
         }
@@ -95,12 +95,8 @@ internal fun PlaylistPlayerScreen(section: String) {
                     officialLiveOnly = true
                 )
             )
-            "Películas" -> listOf(
-                PlaylistSource("Películas · 2000s (licencias abiertas)", "https://nexonic-technologies.github.io/nexonic-iptv/playlists/vod/decades/2000s.m3u", expectedTier = "free-vod"),
-                PlaylistSource("Películas · 2010s (licencias abiertas)", "https://nexonic-technologies.github.io/nexonic-iptv/playlists/vod/decades/2010s.m3u", expectedTier = "free-vod"),
-                PlaylistSource("Películas · 2020s (licencias abiertas)", "https://nexonic-technologies.github.io/nexonic-iptv/playlists/vod/decades/2020s.m3u", expectedTier = "free-vod")
-            )
-            "Series" -> listOf(PlaylistSource("Series · catálogo abierto", "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/vod/series.m3u", expectedTier = "free-vod"))
+            "Películas" -> emptyList()
+            "Series" -> emptyList()
             "Anime" -> (context.getSharedPreferences("razor_tv_settings", android.content.Context.MODE_PRIVATE)
                 .getStringSet("custom_anime_playlists", emptySet()) ?: emptySet())
                 .mapIndexed { index, url -> PlaylistSource("Tu lista de anime ${index + 1}", url) }
@@ -187,14 +183,16 @@ internal fun PlaylistPlayerScreen(section: String) {
                     errors.add("error de conexión")
                 }
             }
-            loaded.distinctBy { it.url }.take(5000) to errors
+            loaded.distinctBy { it.url }.sortedBy { it.name.trim().lowercase(java.util.Locale.ROOT) }.take(5000) to errors
         }
         entries = result.first
         val count = entries.size
         status = when {
-            count > 0 && result.second.isEmpty() -> "Listo: $count contenidos conectados automáticamente."
-            count > 0 -> "Se cargaron $count contenidos. Una fuente no respondió."
+            count > 0 && result.second.isEmpty() -> ""
+            count > 0 -> ""
             section == "Favoritos" && count == 0 -> "Todavía no has guardado canales favoritos."
+            "Películas" -> "Se retiraron las listas anteriores porque ofrecían títulos poco relevantes y sin idioma confirmado. El catálogo volverá cuando encontremos una fuente autorizada para México."
+            "Series" -> "Se retiró la lista anterior: no cumplía con el idioma ni la selección de series que buscas. No hay una fuente nueva autorizada verificada todavía."
             else -> "No se pudieron cargar contenidos. Revisa tu conexión e inténtalo más tarde."
         }
         loading = false
@@ -204,9 +202,9 @@ internal fun PlaylistPlayerScreen(section: String) {
         Image(painter = painterResource(id = R.drawable.ic_razor_tv), contentDescription = null, modifier = Modifier.align(Alignment.Center).size(300.dp).alpha(0.055f))
         Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(when (section) { "TV en vivo" -> "CANALES EN VIVO"; "Películas" -> "PELÍCULAS · 2000+"; "Anime" -> "ANIME · TUS LISTAS M3U"; else -> "SERIES · CAPÍTULOS" }, color = Color.White, style = MaterialTheme.typography.titleLarge)
-        AndroidView(factory = { ctx -> PlayerView(ctx).apply { this.player = player; useController = true; setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING) } }, update = { it.player = player }, modifier = Modifier.fillMaxWidth().height(210.dp))
+        AndroidView(factory = { ctx -> PlayerView(ctx).apply { this.player = player; useController = true; setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING) } }, update = { it.player = player }, modifier = Modifier.fillMaxWidth().height(if (section == "Anime") 150.dp else 180.dp))
         Text(currentTitle, color = Color.White, style = MaterialTheme.typography.titleMedium)
-        Text(status, color = Color(0xFFB9AAB0), style = MaterialTheme.typography.bodySmall)
+        if (status.isNotBlank()) Text(status, color = Color(0xFFFFB4C1), style = MaterialTheme.typography.bodySmall, maxLines = 1)
         if (loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = Color(0xFFFF1744))
         if (!loading && entries.isEmpty()) Text(if (section == "Películas") "No se encontraron películas con licencia verificable en este momento." else if (section == "Series") "No se encontraron episodios con licencia verificable en este momento." else if (section == "Anime") "Todavía no hay una fuente de episodios de anime con reproducción directa y derechos verificables. No usamos YouTube ni enlaces externos." else "No hay contenidos disponibles. Agrega una lista M3U/M3U8 autorizada.", color = Color(0xFFFFB4C1))
         val seriesGroups = remember(entries) { entries.groupBy { it.groupTitle.ifBlank { it.name } }.toSortedMap() }
