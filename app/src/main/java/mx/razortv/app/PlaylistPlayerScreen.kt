@@ -4,13 +4,19 @@ import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -81,18 +87,7 @@ internal fun PlaylistPlayerScreen(section: String) {
                     officialLiveOnly = true
                 )
             )
-            "Películas" -> listOf(
-                PlaylistSource(
-                    "Películas de dominio público y licencias abiertas · Nexonic",
-                    "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/vod/movies.m3u"
-                )
-            )
-            "Series" -> listOf(
-                PlaylistSource(
-                    "Series de dominio público y licencias abiertas · Nexonic",
-                    "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/vod/series.m3u"
-                )
-            )
+            "Películas", "Series" -> emptyList()
             "Anime" -> (context.getSharedPreferences("razor_tv_settings", android.content.Context.MODE_PRIVATE)
                 .getStringSet("custom_anime_playlists", emptySet()) ?: emptySet())
                 .mapIndexed { index, url -> PlaylistSource("Tu lista de anime ${index + 1}", url) }
@@ -169,69 +164,17 @@ internal fun PlaylistPlayerScreen(section: String) {
         loading = false
     }
 
-    Column(
-        Modifier.fillMaxWidth().wrapContentHeight().background(Color(0xFF100309)).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Text(
-            when (section) {
-                "TV en vivo" -> "CANALES EN VIVO"
-                "Películas" -> "PELÍCULAS GRATUITAS"
-                "Anime" -> "ANIME · TUS LISTAS M3U"
-                else -> "SERIES GRATUITAS"
-            },
-            color = Color.White,
-            style = MaterialTheme.typography.titleLarge
-        )
-        Text(
-            "Fuentes integradas. Se cargan automáticamente al abrir esta sección.",
-            color = Color(0xFFFF6B8A),
-            style = MaterialTheme.typography.bodySmall
-        )
-        AndroidView(
-            factory = { ctx ->
-                PlayerView(ctx).apply {
-                    this.player = player
-                    useController = true
-                    setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
-                }
-            },
-            update = { it.player = player },
-            modifier = Modifier.fillMaxWidth().height(220.dp)
-        )
+    Column(Modifier.fillMaxSize().background(Color(0xFF100309)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(when (section) { "TV en vivo" -> "CANALES EN VIVO"; "Películas" -> "PELÍCULAS · 2000+"; "Anime" -> "ANIME · TUS LISTAS M3U"; else -> "SERIES · 2000+" }, color = Color.White, style = MaterialTheme.typography.titleLarge)
+        AndroidView(factory = { ctx -> PlayerView(ctx).apply { player = player; useController = true; setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING) } }, update = { it.player = player }, modifier = Modifier.fillMaxWidth().height(210.dp))
         Text(currentTitle, color = Color.White, style = MaterialTheme.typography.titleMedium)
         Text(status, color = Color(0xFFB9AAB0), style = MaterialTheme.typography.bodySmall)
-        if (loading) {
-            LinearProgressIndicator(
-                modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFFF1744),
-                trackColor = Color(0xFF3B1725)
-            )
-        }
-        if (!loading && entries.isEmpty()) {
-            Text(
-                "Las fuentes están configuradas; el servidor no respondió o no publicó elementos disponibles en este momento.",
-                color = Color(0xFFFFB4C1),
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
-        entries.take(180).forEach { entry ->
-            Surface(
-                color = Color(0xFF210711),
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier.fillMaxWidth().clickable {
-                    currentTitle = entry.name
-                    player.setMediaItem(MediaItem.fromUri(Uri.parse(entry.url)))
-                    player.prepare()
-                    player.playWhenReady = true
-                }
-            ) {
-                Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(entry.name, color = Color.White)
-                    Text(entry.source, color = Color(0xFFFF6B8A), style = MaterialTheme.typography.labelSmall)
-                    if (entry.info.isNotBlank()) {
-                        Text(entry.info, color = Color(0xFFB9AAB0), style = MaterialTheme.typography.labelSmall)
-                    }
+        if (loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = Color(0xFFFF1744))
+        if (!loading && entries.isEmpty()) Text(if (section == "Películas" || section == "Series") "Catálogo en revisión: solo añadiremos títulos de 2000 en adelante con derechos verificables." else "No hay contenidos disponibles. Agrega una lista M3U/M3U8 autorizada.", color = Color(0xFFFFB4C1))
+        LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            items(entries.take(300), key = { it.url }) { entry ->
+                Surface(color = Color(0xFF210711), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().clickable { currentTitle = entry.name; player.setMediaItem(MediaItem.fromUri(Uri.parse(entry.url))); player.prepare(); player.playWhenReady = true }) {
+                    Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) { Text(entry.name, color = Color.White); Text(entry.source, color = Color(0xFFFF6B8A), style = MaterialTheme.typography.labelSmall); if (entry.info.isNotBlank()) Text(entry.info, color = Color(0xFFB9AAB0), style = MaterialTheme.typography.labelSmall) }
                 }
             }
         }
