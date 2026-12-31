@@ -208,7 +208,7 @@ internal fun PlaylistPlayerScreen(section: String) {
         Text(currentTitle, color = Color.White, style = MaterialTheme.typography.titleMedium)
         Text(status, color = Color(0xFFB9AAB0), style = MaterialTheme.typography.bodySmall)
         if (loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = Color(0xFFFF1744))
-        if (!loading && entries.isEmpty()) Text(if (section == "Películas") "No se encontraron películas con licencia verificable en este momento." else if (section == "Series") "No se encontraron episodios con licencia verificable en este momento." else "No hay contenidos disponibles. Agrega una lista M3U/M3U8 autorizada.", color = Color(0xFFFFB4C1))
+        if (!loading && entries.isEmpty()) Text(if (section == "Películas") "No se encontraron películas con licencia verificable en este momento." else if (section == "Series") "No se encontraron episodios con licencia verificable en este momento." else if (section == "Anime") "Todavía no hay una fuente de episodios de anime con reproducción directa y derechos verificables. No usamos YouTube ni enlaces externos." else "No hay contenidos disponibles. Agrega una lista M3U/M3U8 autorizada.", color = Color(0xFFFFB4C1))
         val seriesGroups = remember(entries) { entries.groupBy { it.groupTitle.ifBlank { it.name } }.toSortedMap() }
         LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             if (section == "Series") {
