@@ -181,7 +181,10 @@ private fun RazorTvApp() {
                         if (selectedSection == "TV en vivo") {
                             item { PlaylistPlayerScreen("TV en vivo") }
                         }
-                        if (selectedSection == "Películas" || selectedSection == "Series") {\n                            item { PlaylistPlayerScreen(selectedSection) }\n                        }\n                        if (selectedSection == "TV en vivo" || selectedSection == "Deportes") {
+                        if (selectedSection == "Películas" || selectedSection == "Series") {
+                            item { PlaylistPlayerScreen(selectedSection) }
+                        }
+                        if (selectedSection == "TV en vivo" || selectedSection == "Deportes") {
                             item {
                                 Text("Las fuentes gratuitas y oficiales se cargan automáticamente. Los catálogos comunitarios sin autorización comprobada se excluyen.",
                                     color = Muted, fontSize = 13.sp, modifier = Modifier.padding(8.dp))
