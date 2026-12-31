@@ -133,6 +133,7 @@ internal fun PlaylistPlayerScreen(section: String) {
                         var title = "Contenido"
                         var metadata = ""
                         var tier = ""
+                        var year = ""
                         var pending = false
                         reader.forEachLine { raw ->
                             val line = raw.trim()
@@ -147,11 +148,13 @@ internal fun PlaylistPlayerScreen(section: String) {
                                         .find(attrs)?.groupValues?.getOrNull(1).orEmpty()
                                     val licence = Regex("x-licen[cs]e=\"([^\"]+)\"", RegexOption.IGNORE_CASE)
                                         .find(attrs)?.groupValues?.getOrNull(1).orEmpty()
-                                    metadata = listOf(group, licence).filter { it.isNotBlank() }.joinToString(" · ")
+                                    year = Regex("20[0-2][0-9]").find(title)?.value.orEmpty()
+                                    metadata = listOf(group, year, licence).filter { it.isNotBlank() }.joinToString(" · ")
                                 }
                                 pending && line.startsWith("http", true) -> {
                                     val isCommunity = tier.equals("community", true)
-                                    if (!source.officialLiveOnly || !isCommunity) {
+                                    val recentEnough = section != "Series" || year.isNotBlank()
+                                    if ((!source.officialLiveOnly || !isCommunity) && recentEnough) {
                                         found.add(PlaylistEntry(title, line, source.name, metadata))
                                     }
                                     pending = false
