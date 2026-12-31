@@ -203,12 +203,12 @@ internal fun PlaylistPlayerScreen(section: String) {
     Box(Modifier.fillMaxSize().background(Color(0xFF100309))) {
         Image(painter = painterResource(id = R.drawable.ic_razor_tv), contentDescription = null, modifier = Modifier.align(Alignment.Center).size(300.dp).alpha(0.055f))
         Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(when (section) { "TV en vivo" -> "CANALES EN VIVO"; "Películas" -> "PELÍCULAS · 2000+"; "Anime" -> "ANIME · TUS LISTAS M3U"; else -> "SERIES · 2000+" }, color = Color.White, style = MaterialTheme.typography.titleLarge)
+        Text(when (section) { "TV en vivo" -> "CANALES EN VIVO"; "Películas" -> "PELÍCULAS · 2000+"; "Anime" -> "ANIME · TUS LISTAS M3U"; else -> "SERIES · CAPÍTULOS" }, color = Color.White, style = MaterialTheme.typography.titleLarge)
         AndroidView(factory = { ctx -> PlayerView(ctx).apply { this.player = player; useController = true; setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING) } }, update = { it.player = player }, modifier = Modifier.fillMaxWidth().height(210.dp))
         Text(currentTitle, color = Color.White, style = MaterialTheme.typography.titleMedium)
         Text(status, color = Color(0xFFB9AAB0), style = MaterialTheme.typography.bodySmall)
         if (loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = Color(0xFFFF1744))
-        if (!loading && entries.isEmpty()) Text(if (section == "Películas" || section == "Series") "Catálogo en revisión: solo añadiremos títulos de 2000 en adelante con derechos verificables." else "No hay contenidos disponibles. Agrega una lista M3U/M3U8 autorizada.", color = Color(0xFFFFB4C1))
+        if (!loading && entries.isEmpty()) Text(if (section == "Películas") "No se encontraron películas con licencia verificable en este momento." else if (section == "Series") "No se encontraron episodios con licencia verificable en este momento." else "No hay contenidos disponibles. Agrega una lista M3U/M3U8 autorizada.", color = Color(0xFFFFB4C1))
         val seriesGroups = remember(entries) { entries.groupBy { it.groupTitle.ifBlank { it.name } }.toSortedMap() }
         LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             if (section == "Series") {
