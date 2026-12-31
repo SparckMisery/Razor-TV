@@ -34,9 +34,7 @@ import java.net.URL
 
 private data class PlaylistEntry(
     val name: String,
-    val url: String,
-    val source: String,
-    val info: String = ""
+    val url: String
 )
 
 private data class PlaylistSource(
@@ -111,14 +109,13 @@ internal fun PlaylistPlayerScreen(section: String) {
             if (section == "Favoritos") {
                 val prefs = context.getSharedPreferences("razor_tv_settings", android.content.Context.MODE_PRIVATE)
                 (prefs.getStringSet("favorite_stream_urls", emptySet()) ?: emptySet()).forEach { url ->
-                    loaded.add(PlaylistEntry(prefs.getString("favorite_stream_name_${url}", "Canal favorito") ?: "Canal favorito", url, "Favoritos"))
+                    loaded.add(PlaylistEntry(prefs.getString("favorite_stream_name_${url}", "Canal favorito") ?: "Canal favorito", url))
                 }
             }
             if (section == "TV en vivo") {
                 loaded.add(PlaylistEntry(
-                    "Canal Once · señal internacional",
-                    "https://vivo.canaloncelive.tv/secureoncedos/oncedigital/playlist.m3u8",
-                    "Canal Once · señal internacional oficial"
+                    "Canal Once",
+                    "https://vivo.canaloncelive.tv/secureoncedos/oncedigital/playlist.m3u8"
                 ))
             }
             val errors = mutableListOf<String>()
@@ -157,7 +154,7 @@ internal fun PlaylistPlayerScreen(section: String) {
                                     val isCommunity = tier.equals("community", true)
                                     val recentEnough = section != "Series" || year.isNotBlank()
                                     if ((!source.officialLiveOnly || !isCommunity) && recentEnough) {
-                                        found.add(PlaylistEntry(title, line, source.name, metadata))
+                                        found.add(PlaylistEntry(title, line))
                                     }
                                     pending = false
                                 }
@@ -168,7 +165,7 @@ internal fun PlaylistPlayerScreen(section: String) {
                     }
                     loaded.addAll(parsed)
                 }.onFailure {
-                    errors.add("${source.name}: ${it.message ?: "error de conexión"}")
+                    errors.add("error de conexión")
                 }
             }
             loaded.distinctBy { it.url }.take(1000) to errors
@@ -209,8 +206,6 @@ internal fun PlaylistPlayerScreen(section: String) {
                             player.playWhenReady = true
                         }, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(entry.name, color = Color.White)
-                            Text(entry.source, color = Color(0xFFFF6B8A), style = MaterialTheme.typography.labelSmall)
-                            if (entry.info.isNotBlank()) Text(entry.info, color = Color(0xFFB9AAB0), style = MaterialTheme.typography.labelSmall)
                         }
                         IconButton(onClick = {
                             if (isFavorite) {
