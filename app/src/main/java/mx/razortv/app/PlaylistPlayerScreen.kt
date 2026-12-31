@@ -26,6 +26,7 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.TrackSelectionParameters
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.Dispatchers
@@ -59,6 +60,13 @@ internal fun PlaylistPlayerScreen(section: String) {
 
     val player = remember {
         ExoPlayer.Builder(context).build().apply {
+            // Preferir español latino/México tanto en audio como en subtítulos.
+            trackSelectionParameters = trackSelectionParameters
+                .buildUpon()
+                .setPreferredAudioLanguages("es-419", "es-MX", "es")
+                .setPreferredTextLanguages("es-419", "es-MX", "es")
+                .setSelectUndeterminedTextLanguage(false)
+                .build()
             val audioAttributes = AudioAttributes.Builder()
                 .setUsage(C.USAGE_MEDIA)
                 .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
@@ -68,7 +76,15 @@ internal fun PlaylistPlayerScreen(section: String) {
             repeatMode = Player.REPEAT_MODE_OFF
             addListener(object : Player.Listener {
                 override fun onPlayerError(error: PlaybackException) {
-                    status = "No se pudo reproducir este canal: ${error.errorCodeName}. Prueba otro enlace."
+                    status = when (error.errorCode) {
+                        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+                        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> "Se perdió la conexión. Comprueba tu internet e intenta de nuevo."
+                        PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
+                        PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED -> "El formato de esta transmisión no es compatible o está dañado."
+                        PlaybackException.ERROR_CODE_DRM_UNSUPPORTED_SCHEME,
+                        PlaybackException.ERROR_CODE_DRM_CONTENT_ERROR -> "Esta transmisión requiere una protección que el reproductor no puede abrir."
+                        else -> "No se pudo reproducir este canal (${error.errorCodeName}). Prueba otro contenido."
+                    }
                 }
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     if (playbackState == Player.STATE_BUFFERING) status = "Conectando con la señal…"
