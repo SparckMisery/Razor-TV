@@ -357,5 +357,3 @@ internal fun AnimePlaylistManager() {
             }
         }
     }
-}
-
