@@ -148,7 +148,9 @@ internal fun PlaylistPlayerScreen(section: String) {
                                         .find(attrs)?.groupValues?.getOrNull(1).orEmpty()
                                     val licence = Regex("x-licen[cs]e=\"([^\"]+)\"", RegexOption.IGNORE_CASE)
                                         .find(attrs)?.groupValues?.getOrNull(1).orEmpty()
-                                    year = Regex("20[0-2][0-9]").find(title)?.value.orEmpty()
+                                    year = Regex("(?:tvg-year|year|date)=\\?"?(20[0-2][0-9])", RegexOption.IGNORE_CASE)
+                                        .find(attrs)?.groupValues?.getOrNull(1)
+                                        ?: Regex("20[0-2][0-9]").find(title)?.value.orEmpty()
                                     metadata = listOf(group, year, licence).filter { it.isNotBlank() }.joinToString(" · ")
                                 }
                                 pending && line.startsWith("http", true) -> {
