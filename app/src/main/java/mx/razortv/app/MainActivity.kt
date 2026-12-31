@@ -2,6 +2,8 @@ package mx.razortv.app
 
 import android.os.Bundle
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
@@ -180,6 +182,7 @@ private fun RazorTvApp() {
                     }
 
                     if (selectedSection in listOf("TV en vivo", "Anime", "Películas", "Series", "Favoritos")) {
+                        if (selectedSection == "Anime") OfficialTmsAnimeCard()
                         PlaylistPlayerScreen(selectedSection)
                     } else {
                     LazyColumn(
@@ -354,6 +357,35 @@ private fun AnimePlaylistManager() {
                 }) { Text("Eliminar", color = Red) }
             }
             }
+        }
+    }
+}
+
+
+@Composable
+private fun OfficialTmsAnimeCard() {
+    val context = LocalContext.current
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
+            .background(Surface, RoundedCornerShape(14.dp)).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text("TMS ANIME LATINO", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        Text(
+            "Anime oficial con episodios y contenido en español latino. Se abre en YouTube; Razor TV no reproduce ni extrae el video.",
+            color = Muted, fontSize = 12.sp
+        )
+        Button(
+            onClick = {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/@TMSAnimeLatino"))
+                context.startActivity(intent)
+            },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = Red)
+        ) {
+            Icon(Icons.Default.PlayArrow, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("Abrir canal oficial de TMS")
         }
     }
 }
