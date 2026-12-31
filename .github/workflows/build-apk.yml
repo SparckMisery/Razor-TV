@@ -1,8 +1,6 @@
 name: Build Razor TV APK
 
 on:
-  push:
-    branches: [main, 'feature/**']
   workflow_dispatch:
 
 permissions:
