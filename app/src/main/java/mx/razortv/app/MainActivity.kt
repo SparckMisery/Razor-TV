@@ -173,20 +173,14 @@ private fun RazorTvApp() {
                             color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                     }
 
+                    if (selectedSection in listOf("TV en vivo", "Anime", "Películas", "Series", "Favoritos")) {
+                        PlaylistPlayerScreen(selectedSection)
+                    } else {
                     LazyColumn(
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        if (selectedSection == "TV en vivo") {
-                            item { PlaylistPlayerScreen("TV en vivo") }
-                        }
-                        if (selectedSection == "Anime") {
-                            item { PlaylistPlayerScreen("Anime") }
-                        }
-                        if (selectedSection == "Películas" || selectedSection == "Series") {
-                            item { PlaylistPlayerScreen(selectedSection) }
-                        }
                         if (selectedSection == "TV en vivo" || selectedSection == "Deportes") {
                             item {
                                 Text("Las fuentes gratuitas y oficiales se cargan automáticamente. Los catálogos comunitarios sin autorización comprobada se excluyen.",
@@ -207,6 +201,7 @@ private fun RazorTvApp() {
                         if (filtered.isEmpty() && selectedSection != "TV en vivo" && selectedSection != "Deportes") {
                             item { Text("Todavía no hay títulos en esta sección.", color = Muted, modifier = Modifier.padding(12.dp)) }
                         }
+                    }
                     }
                 } else {
                     DetailScreen(
