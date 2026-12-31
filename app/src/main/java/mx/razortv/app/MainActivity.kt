@@ -178,6 +178,9 @@ private fun RazorTvApp() {
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        if (selectedSection == "TV en vivo") {
+                            item { PlaylistPlayerScreen() }
+                        }
                         if (selectedSection == "TV en vivo" || selectedSection == "Deportes") {
                             item {
                                 Text("Esta sección se conectará a fuentes públicas y autorizadas. No se muestran canales ficticios ni enlaces sin verificar.",
