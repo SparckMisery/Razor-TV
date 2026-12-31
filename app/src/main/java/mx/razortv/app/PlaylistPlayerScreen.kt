@@ -16,6 +16,7 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.common.PlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.Dispatchers
@@ -52,6 +53,15 @@ internal fun PlaylistPlayerScreen(section: String) {
             setAudioAttributes(audioAttributes, true)
             setHandleAudioBecomingNoisy(true)
             repeatMode = Player.REPEAT_MODE_OFF
+            addListener(object : Player.Listener {
+                override fun onPlayerError(error: PlaybackException) {
+                    status = "No se pudo reproducir este canal: ${error.errorCodeName}. Prueba otro enlace."
+                }
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (playbackState == Player.STATE_BUFFERING) status = "Conectando con la señal…"
+                    if (playbackState == Player.STATE_READY) status = "Reproduciendo: $currentTitle"
+                }
+            })
         }
     }
     DisposableEffect(player) {
