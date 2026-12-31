@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -115,9 +116,15 @@ private fun RazorTvApp() {
                 }
             }
         ) { padding ->
-            Column(
-                Modifier.fillMaxSize().background(Background).padding(padding)
-            ) {
+            Box(Modifier.fillMaxSize().background(Background)) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_razor_tv),
+                    contentDescription = null,
+                    modifier = Modifier.align(Alignment.Center).size(320.dp).alpha(0.045f)
+                )
+                Column(
+                    Modifier.fillMaxSize().padding(padding)
+                ) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -345,6 +352,7 @@ private fun AnimePlaylistManager() {
                     prefs.edit().putStringSet("custom_anime_playlists", playlists.toSet()).apply()
                     message = "Lista eliminada."
                 }) { Text("Quitar", color = Red) }
+            }
             }
         }
     }
