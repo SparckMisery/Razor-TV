@@ -57,12 +57,6 @@ internal fun AnimeHubScreen() {
                 }
             }
             "Catálogo" -> {
-                Text("EPISODIOS DE TUS LISTAS", color = Color(0xFFFF6B8A), style = MaterialTheme.typography.labelMedium)
-                Text(
-                    "Aquí se cargan los capítulos de las listas M3U que agregues. La reproducción utiliza el reproductor integrado de Razor TV; no abrimos YouTube ni páginas externas.",
-                    color = Color(0xFFB9AAB0),
-                    style = MaterialTheme.typography.bodySmall
-                )
                 Box(Modifier.weight(1f)) {
                     PlaylistPlayerScreen("Anime")
                 }
