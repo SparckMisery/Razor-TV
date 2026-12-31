@@ -131,7 +131,7 @@ private fun RazorTvApp() {
                         Text("RAZOR", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
                         Text("TV", color = Red, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 5.sp)
                     }
-                    Text("v0.6", color = Blue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("v0.8", color = Blue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
 
                 if (selectedItem == null) {
@@ -179,11 +179,11 @@ private fun RazorTvApp() {
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         if (selectedSection == "TV en vivo") {
-                            item { PlaylistPlayerScreen() }
+                            item { PlaylistPlayerScreen("TV en vivo") }
                         }
-                        if (selectedSection == "TV en vivo" || selectedSection == "Deportes") {
+                        if (selectedSection == "Películas" || selectedSection == "Series") {\n                            item { PlaylistPlayerScreen(selectedSection) }\n                        }\n                        if (selectedSection == "TV en vivo" || selectedSection == "Deportes") {
                             item {
-                                Text("Esta sección se conectará a fuentes públicas y autorizadas. No se muestran canales ficticios ni enlaces sin verificar.",
+                                Text("Las fuentes gratuitas y oficiales se cargan automáticamente. Los catálogos comunitarios sin autorización comprobada se excluyen.",
                                     color = Muted, fontSize = 13.sp, modifier = Modifier.padding(8.dp))
                             }
                         }
