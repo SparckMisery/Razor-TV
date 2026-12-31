@@ -43,7 +43,7 @@
       "enabled": true,
       "language": "es",
       "languageVerified": false,
-      "rightsBasis": "La página de países de Nexonic declara que estas listas contienen solo canales que el propio emisor ofrece gratuitamente desde sus servidores.",
+      "rightsBasis": "Se excluyen todas las entradas x-tier=community; solo se muestran señales publicadas en la lista oficial.",
       "scope": [
         "live"
       ]
@@ -57,20 +57,46 @@
       "language": "es",
       "languageVerified": false,
       "filter": "exclude x-tier=community",
-      "rightsBasis": "Se filtran exclusivamente entradas oficiales según la clasificación del proyecto; las entradas comunitarias se excluyen.",
+      "rightsBasis": "Se excluyen todas las entradas x-tier=community; solo se muestran señales publicadas en la lista oficial.",
       "scope": [
         "live"
       ]
     },
     {
-      "id": "nexonic-open-movies",
-      "name": "Nexonic · películas de dominio público y licencias abiertas",
+      "id": "nexonic-open-movies-2000s",
+      "name": "Películas con licencias abiertas · 2000–2009",
       "type": "m3u",
-      "url": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/vod/movies.m3u",
+      "url": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/vod/decades/2000s.m3u",
       "enabled": true,
       "language": "und",
       "languageVerified": false,
-      "rightsBasis": "El proyecto registra licencia Creative Commons o dominio público por elemento.",
+      "rightsBasis": "Solo se aceptan entradas Free VOD con licencia declarada por elemento.",
+      "scope": [
+        "movies"
+      ]
+    },
+    {
+      "id": "nexonic-open-movies-2010s",
+      "name": "Películas con licencias abiertas · 2010–2019",
+      "type": "m3u",
+      "url": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/vod/decades/2010s.m3u",
+      "enabled": true,
+      "language": "und",
+      "languageVerified": false,
+      "rightsBasis": "Solo se aceptan entradas Free VOD con licencia declarada por elemento.",
+      "scope": [
+        "movies"
+      ]
+    },
+    {
+      "id": "nexonic-open-movies-2020s",
+      "name": "Películas con licencias abiertas · 2020–2029",
+      "type": "m3u",
+      "url": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/vod/decades/2020s.m3u",
+      "enabled": true,
+      "language": "und",
+      "languageVerified": false,
+      "rightsBasis": "Solo se aceptan entradas Free VOD con licencia declarada por elemento.",
       "scope": [
         "movies"
       ]
@@ -83,7 +109,7 @@
       "enabled": true,
       "language": "und",
       "languageVerified": false,
-      "rightsBasis": "El proyecto registra licencia Creative Commons o dominio público por elemento.",
+      "rightsBasis": "La app exige x-tier=free-vod y licencia declarada por elemento; agrupa episodios mediante group-title.",
       "scope": [
         "series"
       ]
