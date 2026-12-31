@@ -92,7 +92,7 @@ internal fun AnimeHubScreen() {
                 Text(selected.detail, color = Color(0xFFB9AAB0), style = MaterialTheme.typography.labelSmall)
                 OfficialYouTubePlaylistPlayer(selected.playlistId, Modifier.fillMaxWidth().height(220.dp))
                 Text(
-                    "Reproducción integrada desde las listas oficiales publicadas por TMS Entertainment.",
+                    "Los episodios se reproducen dentro de Razor TV.",
                     color = Color(0xFFB9AAB0),
                     style = MaterialTheme.typography.bodySmall
                 )
