@@ -30,10 +30,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Background = Color(0xFF080A10)
-private val Surface = Color(0xFF141925)
-private val Red = Color(0xFFFF3158)
-private val Blue = Color(0xFF27C7FF)
+private val Background = Color(0xFF100309)
+private val Surface = Color(0xFF210711)
+private val Red = Color(0xFFFF1744)
+private val Blue = Color(0xFFFF6B8A)
 private val Muted = Color(0xFF9AA6B8)
 
 private data class CatalogItem(
@@ -92,7 +92,7 @@ private fun RazorTvApp() {
         Scaffold(
             containerColor = Background,
             bottomBar = {
-                NavigationBar(containerColor = Color(0xFF101520)) {
+                NavigationBar(containerColor = Color(0xFF1A0710)) {
                     val shown = listOf("Inicio", "TV en vivo", "Películas", "Series", "Anime", "Favoritos")
                     shown.forEach { name ->
                         NavigationBarItem(
@@ -112,7 +112,7 @@ private fun RazorTvApp() {
                             label = { Text(name, fontSize = 9.sp) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = Red, selectedTextColor = Red,
-                                indicatorColor = Color(0xFF35202B),
+                                indicatorColor = Color(0xFF4A0B20),
                                 unselectedIconColor = Muted, unselectedTextColor = Muted
                             )
                         )
@@ -220,7 +220,7 @@ private fun HeroBanner(onClick: () -> Unit) {
     Box(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp)
             .height(154.dp)
-            .background(Brush.linearGradient(listOf(Color(0xFF351522), Color(0xFF102C43), Color(0xFF101520))), RoundedCornerShape(20.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF650018), Color(0xFF320817), Color(0xFF1A0710))), RoundedCornerShape(20.dp))
             .clickable(onClick = onClick)
             .padding(18.dp)
     ) {
@@ -244,7 +244,7 @@ private fun CatalogCard(item: CatalogItem, isFavorite: Boolean, onOpen: () -> Un
         Modifier.fillMaxWidth().background(Surface, RoundedCornerShape(14.dp)).clickable(onClick = onOpen).padding(13.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(58.dp).background(Brush.linearGradient(listOf(Color(0xFF3B1725), Color(0xFF12364B))), RoundedCornerShape(10.dp)),
+        Box(Modifier.size(58.dp).background(Brush.linearGradient(listOf(Color(0xFF6A0923), Color(0xFF350A1C))), RoundedCornerShape(10.dp)),
             contentAlignment = Alignment.Center) {
             Icon(if (item.kind == "Películas") Icons.Default.Movie else Icons.Default.Tv, null, tint = Blue, modifier = Modifier.size(27.dp))
         }
