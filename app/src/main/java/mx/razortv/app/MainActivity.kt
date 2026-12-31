@@ -345,9 +345,9 @@ internal fun AnimePlaylistManager() {
             colors = ButtonDefaults.buttonColors(containerColor = Red)
         ) { Text("Agregar lista") }
         if (message.isNotBlank()) Text(message, color = Blue, fontSize = 11.sp)
-        playlists.forEach { url ->
+        playlists.forEachIndexed { index, url ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(url, color = Muted, fontSize = 10.sp, modifier = Modifier.weight(1f), maxLines = 2)
+                Text("Lista personalizada ${index + 1}", color = Muted, fontSize = 10.sp, modifier = Modifier.weight(1f), maxLines = 2)
                 TextButton(onClick = {
                     playlists = playlists.filterNot { it == url }
                     prefs.edit().putStringSet("custom_anime_playlists", playlists.toSet()).apply()
