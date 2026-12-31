@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "languagePriority": [
     "es-419",
     "es-MX",
@@ -187,6 +187,96 @@
         "proof of Spanish dubbing",
         "regional playback rights"
       ]
+    }
+  ],
+  "integrationCandidates": [
+    {
+      "id": "mxplus-public-media",
+      "name": "MXPlus · medios públicos mexicanos",
+      "provider": "Sistema Público de Radiodifusión del Estado",
+      "url": "https://play.google.com/store/apps/details?id=com.mxplus",
+      "scope": [
+        "live",
+        "movies",
+        "series"
+      ],
+      "language": "es-MX",
+      "languageVerified": true,
+      "status": "pending-partner-permission-and-supported-playback-endpoint",
+      "notes": "El servicio anuncia señales en vivo y VOD de medios públicos mexicanos. La ficha pública no documenta endpoints HLS/DASH ni concede permiso para retransmitir dentro de Razor TV. No extraer enlaces privados de la app."
+    },
+    {
+      "id": "plex-free-streaming",
+      "name": "Plex · TV y películas gratis",
+      "provider": "Plex",
+      "url": "https://www.plex.tv/es/tv-gratis/",
+      "scope": [
+        "live",
+        "movies",
+        "series"
+      ],
+      "language": "es",
+      "languageVerified": false,
+      "status": "pending-official-client-or-distribution-agreement",
+      "notes": "Catálogo gratuito incluye canales y títulos en español, pero la API pública de Plex documentada es para Plex Media Server del usuario, no una autorización para reproducir el catálogo FAST público en Razor TV."
+    },
+    {
+      "id": "tubi-mexico",
+      "name": "Tubi México",
+      "provider": "Tubi",
+      "url": "https://tubitv.com/es-mx/welcome",
+      "scope": [
+        "movies",
+        "series",
+        "anime"
+      ],
+      "language": "es-419",
+      "languageVerified": false,
+      "status": "blocked-pending-written-authorization",
+      "notes": "Tubi confirma catálogo gratuito y una sección Tubi Español y anime. Sus términos prohíben incorporar, retransmitir, capturar o indexar contenido en otra aplicación sin permiso escrito."
+    },
+    {
+      "id": "canela-tv",
+      "name": "Canela.TV",
+      "provider": "Canela Media",
+      "url": "https://www.canela.tv/",
+      "scope": [
+        "movies",
+        "series",
+        "live"
+      ],
+      "language": "es",
+      "languageVerified": true,
+      "status": "pending-distribution-agreement",
+      "notes": "Proveedor AVOD/FAST centrado en contenido en español. Su distribución en plataformas asociadas no concede permiso automático para usar streams dentro de Razor TV."
+    },
+    {
+      "id": "filmrise-anime",
+      "name": "FilmRise Anime",
+      "provider": "FilmRise",
+      "url": "https://channelstore.roku.com/details/7a3913aefefb36e812683a9e86be3ba7%3Ab80c34387700ef049b2ba4f4b5701f4e/filmrise-anime",
+      "scope": [
+        "anime"
+      ],
+      "language": "ja-or-en",
+      "languageVerified": true,
+      "status": "pending-territorial-language-and-distribution-permission",
+      "notes": "La ficha de Roku describe anime en japonés original e inglés doblado; no confirma audio latino ni subtítulos en español para México. Se mantiene como candidato, no como fuente reproducible."
+    },
+    {
+      "id": "mercado-play-anime",
+      "name": "Mercado Play · anime",
+      "provider": "Mercado Libre / REMOW",
+      "url": "https://play.mercadolibre.com.mx/",
+      "scope": [
+        "anime",
+        "movies",
+        "series"
+      ],
+      "language": "es-419",
+      "languageVerified": false,
+      "status": "pending-official-partnership-and-title-level-language-check",
+      "notes": "Hay reportes de anime doblado y subtitulado al español en el catálogo regional. La disponibilidad cambia por título y la presencia en Mercado Play no autoriza extracción o retransmisión."
     }
   ]
 }
