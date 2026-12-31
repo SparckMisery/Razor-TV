@@ -18,51 +18,51 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 
-private data class OfficialAnimeVideo(
+private data class OfficialAnimeSeries(
     val title: String,
     val detail: String,
-    val videoId: String
+    val playlistId: String
 )
 
-private val officialAnimeVideos = listOf(
-    OfficialAnimeVideo(
-        "Saint Seiya: The Lost Canvas · Episodio 1",
-        "Español latino · TMS Anime Latino (canal oficial)",
-        "4pIw2LQkpdI"
+private val officialAnimeCatalog = listOf(
+    OfficialAnimeSeries(
+        "We Rent Tsukumogami",
+        "Episodios completos · Español latino",
+        "PLhLIuhReJ4ce4iS1HdgG9-GL9w179lnzM"
     ),
-    OfficialAnimeVideo(
-        "Saint Seiya: The Lost Canvas · Episodio 2",
-        "Español latino · TMS Anime Latino (canal oficial)",
-        "6Vbl9PMI2sg"
+    OfficialAnimeSeries(
+        "La Rana Raponchi",
+        "Episodios completos · Español latino",
+        "PLhLIuhReJ4ceor-g8l7Hnk5YBjlPJgIVu"
     ),
-    OfficialAnimeVideo(
-        "KenIchi · Episodio 1",
-        "Español latino · TMS Anime Latino (canal oficial)",
-        "YC0ZguDO6gg"
+    OfficialAnimeSeries(
+        "Brave 10",
+        "Episodios completos · Español latino",
+        "PLhLIuhReJ4cdIcf5nP50LRagF8tO1dX8P"
+    ),
+    OfficialAnimeSeries(
+        "Yowamushi Pedal Grande Road",
+        "Episodios completos · Subtítulos en español",
+        "PLhLIuhReJ4cdhlYwrTJqQZMUd49UQydFU"
     )
 )
 
 @Composable
 internal fun AnimeHubScreen() {
-    var tab by remember { mutableStateOf("Oficial") }
-    var selected by remember { mutableStateOf(officialAnimeVideos.first()) }
+    var tab by remember { mutableStateOf("Catálogo") }
+    var selected by remember { mutableStateOf(officialAnimeCatalog.first()) }
 
     Column(
         Modifier.fillMaxSize().background(Color(0xFF100309)).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text("ANIME", color = Color.White, style = MaterialTheme.typography.headlineSmall)
-        Text(
-            "Episodios oficiales en español y tus propias listas, separados para que el catálogo no dependa de M3U.",
-            color = Color(0xFFB9AAB0),
-            style = MaterialTheme.typography.bodySmall
-        )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("Oficial", "Mis listas", "Reproductor").forEach { option ->
+            listOf("Anime en vivo", "Catálogo", "Mis listas", "Reproductor").forEach { option ->
                 FilterChip(
                     selected = tab == option,
                     onClick = { tab = option },
-                    label = { Text(option) },
+                    label = { Text(option, maxLines = 1) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = Color(0xFF650018),
                         selectedLabelColor = Color.White,
@@ -72,33 +72,50 @@ internal fun AnimeHubScreen() {
             }
         }
         when (tab) {
-            "Oficial" -> {
-                Text("TMS ANIME LATINO · REPRODUCTOR INTEGRADO", color = Color(0xFFFF6B8A), style = MaterialTheme.typography.labelMedium)
+            "Anime en vivo" -> {
+                Column(
+                    Modifier.fillMaxWidth().weight(1f).background(Color(0xFF210711), RoundedCornerShape(14.dp)).padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("ANIME EN VIVO", color = Color(0xFFFF6B8A), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Todavía no encontramos una señal continua de anime con autorización verificable para México. Preferimos dejar esta sección lista antes que mostrar canales inactivos o retransmisiones no autorizadas.",
+                        color = Color(0xFFB9AAB0),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+            "Catálogo" -> {
+                Text("SERIES CON EPISODIOS", color = Color(0xFFFF6B8A), style = MaterialTheme.typography.labelMedium)
                 Text(selected.title, color = Color.White, style = MaterialTheme.typography.titleMedium)
                 Text(selected.detail, color = Color(0xFFB9AAB0), style = MaterialTheme.typography.labelSmall)
-                OfficialYouTubePlayer(selected.videoId, Modifier.fillMaxWidth().height(220.dp))
-                Text("Contenido publicado por el canal verificado de TMS. El video se reproduce mediante el reproductor oficial incrustado; Razor TV no descarga ni retransmite el archivo.", color = Color(0xFFB9AAB0), style = MaterialTheme.typography.bodySmall)
+                OfficialYouTubePlaylistPlayer(selected.playlistId, Modifier.fillMaxWidth().height(220.dp))
+                Text(
+                    "Reproducción integrada desde las listas oficiales publicadas por TMS Entertainment.",
+                    color = Color(0xFFB9AAB0),
+                    style = MaterialTheme.typography.bodySmall
+                )
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(officialAnimeVideos) { video ->
+                    items(officialAnimeCatalog, key = { it.playlistId }) { series ->
                         Surface(
-                            color = if (selected.videoId == video.videoId) Color(0xFF4A0B20) else Color(0xFF210711),
+                            color = if (selected.playlistId == series.playlistId) Color(0xFF4A0B20) else Color(0xFF210711),
                             shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.fillMaxWidth().clickable { selected = video }
+                            modifier = Modifier.fillMaxWidth().clickable { selected = series }
                         ) {
                             Column(Modifier.padding(12.dp)) {
-                                Text(video.title, color = Color.White)
-                                Text(video.detail, color = Color(0xFFFF6B8A), style = MaterialTheme.typography.labelSmall)
+                                Text(series.title, color = Color.White)
+                                Text(series.detail, color = Color(0xFFFF6B8A), style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
                 }
             }
             "Mis listas" -> {
-                Text("ADMINISTRAR LISTAS M3U", color = Color(0xFFFF6B8A), style = MaterialTheme.typography.labelMedium)
-                Text("Agrega o elimina tus listas aquí. No se mezclan con el catálogo oficial.", color = Color(0xFFB9AAB0), style = MaterialTheme.typography.bodySmall)
+                Text("TUS LISTAS", color = Color(0xFFFF6B8A), style = MaterialTheme.typography.labelMedium)
                 AnimePlaylistManager()
             }
             else -> PlaylistPlayerScreen("Anime")
@@ -108,8 +125,8 @@ internal fun AnimeHubScreen() {
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun OfficialYouTubePlayer(videoId: String, modifier: Modifier = Modifier) {
-    key(videoId) {
+private fun OfficialYouTubePlaylistPlayer(playlistId: String, modifier: Modifier = Modifier) {
+    key(playlistId) {
         AndroidView(
             modifier = modifier,
             factory = { context ->
@@ -132,8 +149,8 @@ private fun OfficialYouTubePlayer(videoId: String, modifier: Modifier = Modifier
                         </head>
                         <body>
                           <iframe
-                            src="https://www.youtube.com/embed/$videoId?playsinline=1&rel=0"
-                            title="Reproductor oficial de TMS Anime Latino"
+                            src="https://www.youtube.com/embed/videoseries?list=$playlistId&playsinline=1&rel=0"
+                            title="Lista oficial de episodios de anime"
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                             referrerpolicy="strict-origin-when-cross-origin"
                             allowfullscreen>
