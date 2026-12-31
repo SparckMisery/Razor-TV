@@ -1,6 +1,11 @@
 {
-  "version": 1,
-  "languagePriority": ["es-419", "es-MX", "es", "und"],
+  "version": 2,
+  "languagePriority": [
+    "es-419",
+    "es-MX",
+    "es",
+    "und"
+  ],
   "policy": {
     "allowOnly": [
       "broadcaster-authorized free streams",
@@ -18,52 +23,83 @@
   },
   "sources": [
     {
-      "id": "free-tv-community",
-      "name": "Free-TV IPTV",
-      "type": "m3u",
-      "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8",
+      "id": "canal-once-international",
+      "name": "Canal Once · señal internacional",
+      "type": "hls",
+      "url": "https://vivo.canaloncelive.tv/secureoncedos/oncedigital/playlist.m3u8",
       "enabled": true,
-      "language": "und",
-      "languageVerified": false,
-      "rightsBasis": "Project states that it includes only channels officially provided free to everyone and excludes paid channels.",
-      "scope": ["live"],
-      "review": "Validate individual channel owner, country restrictions and playback before surfacing."
+      "language": "es",
+      "languageVerified": true,
+      "rightsBasis": "Canal Once anuncia una señal internacional gratuita en su sitio oficial; la disponibilidad territorial puede variar.",
+      "scope": [
+        "live"
+      ]
     },
     {
-      "id": "nexonic-verified",
-      "name": "Nexonic Verified",
+      "id": "nexonic-spanish-official",
+      "name": "Nexonic · canales en español (solo tier oficial)",
       "type": "m3u",
-      "url": "https://nexonic-technologies.github.io/nexonic-iptv/playlists/verified.m3u",
+      "url": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/languages/es.m3u",
       "enabled": true,
-      "language": "und",
+      "language": "es",
       "languageVerified": false,
-      "rightsBasis": "Project describes its published sources as openly licensed and its verified list as recently checked.",
-      "scope": ["live"],
-      "review": "Filter by confirmed Spanish audio/subtitles and verify availability from Mexico."
+      "filter": "exclude x-tier=community",
+      "rightsBasis": "Se filtran exclusivamente entradas oficiales según la clasificación del proyecto; las entradas comunitarias se excluyen.",
+      "scope": [
+        "live"
+      ]
     },
     {
-      "id": "nexonic-public-domain-movies",
-      "name": "Nexonic Open Movies",
+      "id": "nexonic-open-movies",
+      "name": "Nexonic · películas de dominio público y licencias abiertas",
       "type": "m3u",
-      "url": "https://nexonic-technologies.github.io/nexonic-iptv/playlists/vod/movies.m3u",
+      "url": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/vod/movies.m3u",
       "enabled": true,
       "language": "und",
       "languageVerified": false,
-      "rightsBasis": "Project describes this VOD list as public-domain and open-licensed films.",
-      "scope": ["movies"],
-      "review": "Check each title's licence and Spanish audio/subtitle tracks."
+      "rightsBasis": "El proyecto registra licencia Creative Commons o dominio público por elemento.",
+      "scope": [
+        "movies"
+      ]
     },
     {
       "id": "nexonic-open-series",
-      "name": "Nexonic Open Series",
+      "name": "Nexonic · series de dominio público y licencias abiertas",
       "type": "m3u",
-      "url": "https://nexonic-technologies.github.io/nexonic-iptv/playlists/vod/series.m3u",
+      "url": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/vod/series.m3u",
       "enabled": true,
       "language": "und",
       "languageVerified": false,
-      "rightsBasis": "Project describes this VOD list as public-domain and open-licensed series.",
-      "scope": ["series"],
-      "review": "Check each title's licence and Spanish audio/subtitle tracks."
+      "rightsBasis": "El proyecto registra licencia Creative Commons o dominio público por elemento.",
+      "scope": [
+        "series"
+      ]
+    },
+    {
+      "id": "free-tv-review",
+      "name": "Free-TV IPTV · pendiente de revisión individual",
+      "type": "m3u",
+      "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8",
+      "enabled": false,
+      "language": "und",
+      "languageVerified": false,
+      "rightsBasis": "La lista agrega enlaces de terceros; no se activa sin verificar cada emisor y sus derechos.",
+      "scope": [
+        "live"
+      ]
+    },
+    {
+      "id": "nexonic-community-review",
+      "name": "Nexonic Verified · contiene entradas comunitarias",
+      "type": "m3u",
+      "url": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/verified.m3u",
+      "enabled": false,
+      "language": "und",
+      "languageVerified": false,
+      "rightsBasis": "Verificado técnicamente no equivale a autorización del titular; se excluye hasta verificar cada stream.",
+      "scope": [
+        "live"
+      ]
     },
     {
       "id": "iptv-org-mexico-review",
@@ -73,9 +109,10 @@
       "enabled": false,
       "language": "es",
       "languageVerified": false,
-      "rightsBasis": "Community-submitted public stream links; destination authorization is not guaranteed by the repository.",
-      "scope": ["live"],
-      "review": "Disabled pending channel-by-channel rights and stream verification."
+      "rightsBasis": "Community-submitted public stream links; destination authorization is not guaranteed.",
+      "scope": [
+        "live"
+      ]
     },
     {
       "id": "iptv-org-spanish-review",
@@ -85,9 +122,10 @@
       "enabled": false,
       "language": "es",
       "languageVerified": false,
-      "rightsBasis": "Community-submitted public stream links; destination authorization is not guaranteed by the repository.",
-      "scope": ["live"],
-      "review": "Disabled pending channel-by-channel rights, Latin American audio and stream verification."
+      "rightsBasis": "Community-submitted public stream links; destination authorization is not guaranteed.",
+      "scope": [
+        "live"
+      ]
     }
   ],
   "metadataProviders": [
@@ -97,8 +135,17 @@
       "type": "graphql",
       "url": "https://graphql.anilist.co",
       "enabled": true,
-      "provides": ["anime metadata", "popularity", "synopsis", "cover art"],
-      "doesNotProvide": ["video streams", "proof of Spanish dubbing", "regional playback rights"]
+      "provides": [
+        "anime metadata",
+        "popularity",
+        "synopsis",
+        "cover art"
+      ],
+      "doesNotProvide": [
+        "video streams",
+        "proof of Spanish dubbing",
+        "regional playback rights"
+      ]
     }
   ]
 }
