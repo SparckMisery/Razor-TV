@@ -5,8 +5,6 @@ import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -52,7 +50,7 @@ internal fun PlaylistPlayerScreen() {
     }
 
     Column(
-        Modifier.fillMaxSize().background(Color(0xFF100309)).padding(14.dp),
+        Modifier.fillMaxWidth().wrapContentHeight().background(Color(0xFF100309)).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text("REPRODUCTOR", color = Color.White, style = MaterialTheme.typography.titleLarge)
@@ -123,20 +121,18 @@ internal fun PlaylistPlayerScreen() {
             }
         }
         Text(status, color = Color(0xFFB9AAB0), style = MaterialTheme.typography.bodySmall)
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(entries) { entry ->
-                Surface(
-                    color = Color(0xFF210711),
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.fillMaxWidth().clickable {
-                        currentTitle = entry.name
-                        player.setMediaItem(MediaItem.fromUri(Uri.parse(entry.url)))
-                        player.prepare()
-                        player.playWhenReady = true
-                    }
-                ) {
-                    Text(entry.name, color = Color.White, modifier = Modifier.padding(13.dp))
+        entries.take(80).forEach { entry ->
+            Surface(
+                color = Color(0xFF210711),
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.fillMaxWidth().clickable {
+                    currentTitle = entry.name
+                    player.setMediaItem(MediaItem.fromUri(Uri.parse(entry.url)))
+                    player.prepare()
+                    player.playWhenReady = true
                 }
+            ) {
+                Text(entry.name, color = Color.White, modifier = Modifier.padding(13.dp))
             }
         }
     }
