@@ -224,6 +224,8 @@ private fun RazorTvApp() {
     }
 }
 
+}
+
 @Composable
 private fun HeroBanner(onClick: () -> Unit) {
     Box(
