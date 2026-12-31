@@ -91,6 +91,13 @@ internal fun PlaylistPlayerScreen(section: String) {
             "Anime" -> (context.getSharedPreferences("razor_tv_settings", android.content.Context.MODE_PRIVATE)
                 .getStringSet("custom_anime_playlists", emptySet()) ?: emptySet())
                 .mapIndexed { index, url -> PlaylistSource("Tu lista de anime ${index + 1}", url) }
+            "Favoritos" -> (context.getSharedPreferences("razor_tv_settings", android.content.Context.MODE_PRIVATE)
+                .getStringSet("favorite_stream_urls", emptySet()) ?: emptySet())
+                .map { url -> PlaylistSource(
+                    context.getSharedPreferences("razor_tv_settings", android.content.Context.MODE_PRIVATE)
+                        .getString("favorite_stream_name_${url}", "Canal favorito") ?: "Canal favorito",
+                    url
+                ) }
             else -> emptyList()
         }
     }
@@ -154,11 +161,15 @@ internal fun PlaylistPlayerScreen(section: String) {
             }
             loaded.distinctBy { it.url }.take(1000) to errors
         }
-        entries = result.first
-        val count = result.first.size
+        entries = if (section == "Favoritos") result.first.map { item ->
+            val prefs = context.getSharedPreferences("razor_tv_settings", android.content.Context.MODE_PRIVATE)
+            PlaylistEntry(item.name, item.url, "Favoritos")
+        } else result.first
+        val count = entries.size
         status = when {
             count > 0 && result.second.isEmpty() -> "Listo: $count contenidos conectados automáticamente."
             count > 0 -> "Se cargaron $count contenidos. Una fuente no respondió."
+            section == "Favoritos" && count == 0 -> "Todavía no has guardado canales favoritos."
             else -> "No se pudieron cargar contenidos. Revisa tu conexión e inténtalo más tarde."
         }
         loading = false
@@ -173,8 +184,39 @@ internal fun PlaylistPlayerScreen(section: String) {
         if (!loading && entries.isEmpty()) Text(if (section == "Películas" || section == "Series") "Catálogo en revisión: solo añadiremos títulos de 2000 en adelante con derechos verificables." else "No hay contenidos disponibles. Agrega una lista M3U/M3U8 autorizada.", color = Color(0xFFFFB4C1))
         LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             items(entries.take(300), key = { it.url }) { entry ->
-                Surface(color = Color(0xFF210711), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().clickable { currentTitle = entry.name; player.setMediaItem(MediaItem.fromUri(Uri.parse(entry.url))); player.prepare(); player.playWhenReady = true }) {
-                    Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) { Text(entry.name, color = Color.White); Text(entry.source, color = Color(0xFFFF6B8A), style = MaterialTheme.typography.labelSmall); if (entry.info.isNotBlank()) Text(entry.info, color = Color(0xFFB9AAB0), style = MaterialTheme.typography.labelSmall) }
+                val prefs = context.getSharedPreferences("razor_tv_settings", android.content.Context.MODE_PRIVATE)
+                val favoriteUrls = remember { mutableStateListOf<String>().apply {
+                    addAll(prefs.getStringSet("favorite_stream_urls", emptySet()) ?: emptySet())
+                } }
+                val isFavorite = favoriteUrls.contains(entry.url)
+                Surface(color = Color(0xFF210711), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f).clickable {
+                            currentTitle = entry.name
+                            player.setMediaItem(MediaItem.fromUri(Uri.parse(entry.url)))
+                            player.prepare()
+                            player.playWhenReady = true
+                        }, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(entry.name, color = Color.White)
+                            Text(entry.source, color = Color(0xFFFF6B8A), style = MaterialTheme.typography.labelSmall)
+                            if (entry.info.isNotBlank()) Text(entry.info, color = Color(0xFFB9AAB0), style = MaterialTheme.typography.labelSmall)
+                        }
+                        IconButton(onClick = {
+                            if (isFavorite) {
+                                favoriteUrls.remove(entry.url)
+                                prefs.edit().putStringSet("favorite_stream_urls", favoriteUrls.toSet())
+                                    .remove("favorite_stream_name_${entry.url}").apply()
+                            } else {
+                                favoriteUrls.add(entry.url)
+                                prefs.edit().putStringSet("favorite_stream_urls", favoriteUrls.toSet())
+                                    .putString("favorite_stream_name_${entry.url}", entry.name).apply()
+                            }
+                        }) {
+                            Icon(if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = "Favorito",
+                                tint = if (isFavorite) Color(0xFFFF1744) else Color(0xFFB9AAB0))
+                        }
+                    }
                 }
             }
         }
