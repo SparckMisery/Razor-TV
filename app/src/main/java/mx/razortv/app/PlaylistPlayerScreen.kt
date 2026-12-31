@@ -62,6 +62,10 @@ internal fun PlaylistPlayerScreen(section: String) {
         when (section) {
             "TV en vivo" -> listOf(
                 PlaylistSource(
+                    "Canales gratuitos de México · Nexonic",
+                    "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/countries/mx.m3u"
+                ),
+                PlaylistSource(
                     "Canales en español · Nexonic (solo tier oficial)",
                     "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/languages/es.m3u",
                     officialLiveOnly = true
