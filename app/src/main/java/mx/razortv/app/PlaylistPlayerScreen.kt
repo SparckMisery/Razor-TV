@@ -1,6 +1,7 @@
 package mx.razortv.app
 
 import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -17,6 +18,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -87,7 +90,12 @@ internal fun PlaylistPlayerScreen(section: String) {
                     officialLiveOnly = true
                 )
             )
-            "Películas", "Series" -> emptyList()
+            "Películas" -> listOf(
+                PlaylistSource("Películas · 2000s (licencias abiertas)", "https://nexonic-technologies.github.io/nexonic-iptv/playlists/vod/decades/2000s.m3u"),
+                PlaylistSource("Películas · 2010s (licencias abiertas)", "https://nexonic-technologies.github.io/nexonic-iptv/playlists/vod/decades/2010s.m3u"),
+                PlaylistSource("Películas · 2020s (licencias abiertas)", "https://nexonic-technologies.github.io/nexonic-iptv/playlists/vod/decades/2020s.m3u")
+            )
+            "Series" -> listOf(PlaylistSource("Series · catálogo abierto", "https://nexonic-technologies.github.io/nexonic-iptv/playlists/vod/series.m3u"))
             "Anime" -> (context.getSharedPreferences("razor_tv_settings", android.content.Context.MODE_PRIVATE)
                 .getStringSet("custom_anime_playlists", emptySet()) ?: emptySet())
                 .mapIndexed { index, url -> PlaylistSource("Tu lista de anime ${index + 1}", url) }
@@ -171,7 +179,9 @@ internal fun PlaylistPlayerScreen(section: String) {
         loading = false
     }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF100309)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Box(Modifier.fillMaxSize().background(Color(0xFF100309))) {
+        Image(painter = painterResource(id = R.drawable.ic_razor_tv), contentDescription = null, modifier = Modifier.align(Alignment.Center).size(300.dp).alpha(0.055f))
+        Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(when (section) { "TV en vivo" -> "CANALES EN VIVO"; "Películas" -> "PELÍCULAS · 2000+"; "Anime" -> "ANIME · TUS LISTAS M3U"; else -> "SERIES · 2000+" }, color = Color.White, style = MaterialTheme.typography.titleLarge)
         AndroidView(factory = { ctx -> PlayerView(ctx).apply { this.player = player; useController = true; setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING) } }, update = { it.player = player }, modifier = Modifier.fillMaxWidth().height(210.dp))
         Text(currentTitle, color = Color.White, style = MaterialTheme.typography.titleMedium)
@@ -216,5 +226,6 @@ internal fun PlaylistPlayerScreen(section: String) {
                 }
             }
         }
+    }
     }
 }
