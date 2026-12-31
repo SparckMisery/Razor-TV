@@ -173,14 +173,13 @@ private fun RazorTvApp() {
                             }
                         }
                         Spacer(Modifier.height(12.dp))
-                        AnimePlaylistManager()
                     } else {
                         Text(selectedSection, modifier = Modifier.padding(start = 18.dp, top = 18.dp, bottom = 12.dp),
                             color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                     }
 
                     if (selectedSection in listOf("TV en vivo", "Anime", "Películas", "Series", "Favoritos")) {
-                        PlaylistPlayerScreen(selectedSection)
+                        if (selectedSection == "Anime") AnimeHubScreen() else PlaylistPlayerScreen(selectedSection)
                     } else {
                     LazyColumn(
                         modifier = Modifier.weight(1f),
@@ -299,7 +298,7 @@ private fun DetailScreen(item: CatalogItem, isFavorite: Boolean, onBack: () -> U
 
 
 @Composable
-private fun AnimePlaylistManager() {
+internal fun AnimePlaylistManager() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("razor_tv_settings", Context.MODE_PRIVATE) }
     var playlistUrl by remember { mutableStateOf("") }
