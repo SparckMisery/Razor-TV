@@ -43,12 +43,7 @@ private data class CatalogItem(
     val tag: String
 )
 
-private val sampleItems = listOf(
-    CatalogItem("Cine clásico", "Películas", "Espacio para películas clásicas de dominio público o con distribución autorizada en México.", "CLÁSICOS"),
-    CatalogItem("Aventura y acción", "Películas", "Colección de títulos que se incorporarán cuando se verifiquen sus derechos y disponibilidad.", "ACCIÓN"),
-    CatalogItem("Series en español", "Series", "Sección preparada para series gratuitas y autorizadas.", "SERIES"),
-    CatalogItem("Documentales", "Series", "Documentales culturales, históricos y educativos de acceso autorizado.", "CULTURA")
-)
+private val sampleItems = emptyList<CatalogItem>()
 
 private val sections = listOf("Inicio", "TV en vivo", "Películas", "Series", "Anime", "Deportes", "Favoritos")
 
