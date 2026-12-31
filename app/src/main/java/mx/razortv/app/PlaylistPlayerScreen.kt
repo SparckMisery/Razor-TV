@@ -91,13 +91,6 @@ internal fun PlaylistPlayerScreen(section: String) {
             "Anime" -> (context.getSharedPreferences("razor_tv_settings", android.content.Context.MODE_PRIVATE)
                 .getStringSet("custom_anime_playlists", emptySet()) ?: emptySet())
                 .mapIndexed { index, url -> PlaylistSource("Tu lista de anime ${index + 1}", url) }
-            "Favoritos" -> (context.getSharedPreferences("razor_tv_settings", android.content.Context.MODE_PRIVATE)
-                .getStringSet("favorite_stream_urls", emptySet()) ?: emptySet())
-                .map { url -> PlaylistSource(
-                    context.getSharedPreferences("razor_tv_settings", android.content.Context.MODE_PRIVATE)
-                        .getString("favorite_stream_name_${url}", "Canal favorito") ?: "Canal favorito",
-                    url
-                ) }
             else -> emptyList()
         }
     }
@@ -107,6 +100,12 @@ internal fun PlaylistPlayerScreen(section: String) {
         status = "Conectando con ${sources.size} fuente(s)…"
         val result = withContext(Dispatchers.IO) {
             val loaded = mutableListOf<PlaylistEntry>()
+            if (section == "Favoritos") {
+                val prefs = context.getSharedPreferences("razor_tv_settings", android.content.Context.MODE_PRIVATE)
+                (prefs.getStringSet("favorite_stream_urls", emptySet()) ?: emptySet()).forEach { url ->
+                    loaded.add(PlaylistEntry(prefs.getString("favorite_stream_name_${url}", "Canal favorito") ?: "Canal favorito", url, "Favoritos"))
+                }
+            }
             if (section == "TV en vivo") {
                 loaded.add(PlaylistEntry(
                     "Canal Once · señal internacional",
@@ -161,10 +160,7 @@ internal fun PlaylistPlayerScreen(section: String) {
             }
             loaded.distinctBy { it.url }.take(1000) to errors
         }
-        entries = if (section == "Favoritos") result.first.map { item ->
-            val prefs = context.getSharedPreferences("razor_tv_settings", android.content.Context.MODE_PRIVATE)
-            PlaylistEntry(item.name, item.url, "Favoritos")
-        } else result.first
+        entries = result.first
         val count = entries.size
         status = when {
             count > 0 && result.second.isEmpty() -> "Listo: $count contenidos conectados automáticamente."
