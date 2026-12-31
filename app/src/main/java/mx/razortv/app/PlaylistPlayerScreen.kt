@@ -34,13 +34,18 @@ import java.net.URL
 
 private data class PlaylistEntry(
     val name: String,
-    val url: String
+    val url: String,
+    val groupTitle: String = "",
+    val licence: String = "",
+    val contentType: String = "",
+    val year: String = ""
 )
 
 private data class PlaylistSource(
     val name: String,
     val url: String,
-    val officialLiveOnly: Boolean = false
+    val officialLiveOnly: Boolean = false,
+    val expectedTier: String? = null
 )
 
 @Composable
@@ -50,6 +55,7 @@ internal fun PlaylistPlayerScreen(section: String) {
     var status by remember(section) { mutableStateOf("Conectando con los catálogos…") }
     var loading by remember(section) { mutableStateOf(true) }
     var currentTitle by remember { mutableStateOf("Selecciona un contenido") }
+    var expandedSeries by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     val player = remember {
         ExoPlayer.Builder(context).build().apply {
@@ -80,7 +86,8 @@ internal fun PlaylistPlayerScreen(section: String) {
             "TV en vivo" -> listOf(
                 PlaylistSource(
                     "Canales gratuitos de México · Nexonic",
-                    "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/countries/mx.m3u"
+                    "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/countries/mx.m3u",
+                    officialLiveOnly = true
                 ),
                 PlaylistSource(
                     "Canales en español · Nexonic (solo tier oficial)",
@@ -89,11 +96,11 @@ internal fun PlaylistPlayerScreen(section: String) {
                 )
             )
             "Películas" -> listOf(
-                PlaylistSource("Películas · 2000s (licencias abiertas)", "https://nexonic-technologies.github.io/nexonic-iptv/playlists/vod/decades/2000s.m3u"),
-                PlaylistSource("Películas · 2010s (licencias abiertas)", "https://nexonic-technologies.github.io/nexonic-iptv/playlists/vod/decades/2010s.m3u"),
-                PlaylistSource("Películas · 2020s (licencias abiertas)", "https://nexonic-technologies.github.io/nexonic-iptv/playlists/vod/decades/2020s.m3u")
+                PlaylistSource("Películas · 2000s (licencias abiertas)", "https://nexonic-technologies.github.io/nexonic-iptv/playlists/vod/decades/2000s.m3u", expectedTier = "free-vod"),
+                PlaylistSource("Películas · 2010s (licencias abiertas)", "https://nexonic-technologies.github.io/nexonic-iptv/playlists/vod/decades/2010s.m3u", expectedTier = "free-vod"),
+                PlaylistSource("Películas · 2020s (licencias abiertas)", "https://nexonic-technologies.github.io/nexonic-iptv/playlists/vod/decades/2020s.m3u", expectedTier = "free-vod")
             )
-            "Series" -> listOf(PlaylistSource("Series · catálogo abierto", "https://nexonic-technologies.github.io/nexonic-iptv/playlists/vod/series.m3u"))
+            "Series" -> listOf(PlaylistSource("Series · catálogo abierto", "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/vod/series.m3u", expectedTier = "free-vod"))
             "Anime" -> (context.getSharedPreferences("razor_tv_settings", android.content.Context.MODE_PRIVATE)
                 .getStringSet("custom_anime_playlists", emptySet()) ?: emptySet())
                 .mapIndexed { index, url -> PlaylistSource("Tu lista de anime ${index + 1}", url) }
@@ -128,7 +135,9 @@ internal fun PlaylistPlayerScreen(section: String) {
                     }.getInputStream().bufferedReader().use { reader ->
                         val found = mutableListOf<PlaylistEntry>()
                         var title = "Contenido"
-                        var metadata = ""
+                        var groupTitle = ""
+                        var licence = ""
+                        var contentType = ""
                         var tier = ""
                         var year = ""
                         var pending = false
@@ -141,20 +150,30 @@ internal fun PlaylistPlayerScreen(section: String) {
                                     val attrs = line.substringBeforeLast(",")
                                     tier = Regex("x-tier=\"([^\"]+)\"", RegexOption.IGNORE_CASE)
                                         .find(attrs)?.groupValues?.getOrNull(1).orEmpty()
-                                    val group = Regex("group-title=\"([^\"]+)\"", RegexOption.IGNORE_CASE)
+                                    groupTitle = Regex("group-title=\"([^\"]+)\"", RegexOption.IGNORE_CASE)
                                         .find(attrs)?.groupValues?.getOrNull(1).orEmpty()
-                                    val licence = Regex("x-licen[cs]e=\"([^\"]+)\"", RegexOption.IGNORE_CASE)
+                                    licence = Regex("x-licen[cs]e=\"([^\"]+)\"", RegexOption.IGNORE_CASE)
                                         .find(attrs)?.groupValues?.getOrNull(1).orEmpty()
-                                    year = Regex("(?:tvg-year|year|date)=.?(20[0-2][0-9])", RegexOption.IGNORE_CASE)
-                                        .find(attrs)?.groupValues?.getOrNull(1)
-                                        ?: Regex("20[0-2][0-9]").find(title)?.value.orEmpty()
-                                    metadata = listOf(group, year, licence).filter { it.isNotBlank() }.joinToString(" · ")
+                                    contentType = Regex("x-type=\"([^\"]+)\"", RegexOption.IGNORE_CASE)
+                                        .find(attrs)?.groupValues?.getOrNull(1).orEmpty()
+                                    year = Regex("(?:tvg-year|x-year|year|date)=\"?(\\d{4})", RegexOption.IGNORE_CASE)
+                                        .find(attrs)?.groupValues?.getOrNull(1).orEmpty()
                                 }
                                 pending && line.startsWith("http", true) -> {
                                     val isCommunity = tier.equals("community", true)
-                                    val recentEnough = section != "Series" || year.isNotBlank()
-                                    if ((!source.officialLiveOnly || !isCommunity) && recentEnough) {
-                                        found.add(PlaylistEntry(title, line))
+                                    val tierMatches = when (source.expectedTier) {
+                                        "free-vod" -> tier.equals("free-vod", true) && licence.isNotBlank()
+                                        else -> true
+                                    }
+                                    val typeMatches = when (section) {
+                                        "Películas" -> contentType.equals("movie", true)
+                                        "Series" -> contentType.equals("series", true)
+                                        else -> true
+                                    }
+                                    if ((!source.officialLiveOnly || !isCommunity) && tierMatches && typeMatches) {
+                                        found.add(PlaylistEntry(
+                                            title, line, groupTitle.ifBlank { title }, licence, contentType, year
+                                        ))
                                     }
                                     pending = false
                                 }
@@ -168,7 +187,7 @@ internal fun PlaylistPlayerScreen(section: String) {
                     errors.add("error de conexión")
                 }
             }
-            loaded.distinctBy { it.url }.take(1000) to errors
+            loaded.distinctBy { it.url }.take(5000) to errors
         }
         entries = result.first
         val count = entries.size
@@ -190,37 +209,74 @@ internal fun PlaylistPlayerScreen(section: String) {
         Text(status, color = Color(0xFFB9AAB0), style = MaterialTheme.typography.bodySmall)
         if (loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = Color(0xFFFF1744))
         if (!loading && entries.isEmpty()) Text(if (section == "Películas" || section == "Series") "Catálogo en revisión: solo añadiremos títulos de 2000 en adelante con derechos verificables." else "No hay contenidos disponibles. Agrega una lista M3U/M3U8 autorizada.", color = Color(0xFFFFB4C1))
+        val seriesGroups = remember(entries) { entries.groupBy { it.groupTitle.ifBlank { it.name } }.toSortedMap() }
         LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            items(entries.take(300), key = { it.url }) { entry ->
-                val prefs = context.getSharedPreferences("razor_tv_settings", android.content.Context.MODE_PRIVATE)
-                val favoriteUrls = remember { mutableStateListOf<String>().apply {
-                    addAll(prefs.getStringSet("favorite_stream_urls", emptySet()) ?: emptySet())
-                } }
-                val isFavorite = favoriteUrls.contains(entry.url)
-                Surface(color = Color(0xFF210711), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f).clickable {
-                            currentTitle = entry.name
-                            player.setMediaItem(MediaItem.fromUri(Uri.parse(entry.url)))
-                            player.prepare()
-                            player.playWhenReady = true
-                        }, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(entry.name, color = Color.White)
+            if (section == "Series") {
+                items(seriesGroups.entries.toList(), key = { it.key }) { group ->
+                    val isExpanded = expandedSeries.contains(group.key)
+                    Surface(
+                        color = Color(0xFF210711),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            expandedSeries = if (isExpanded) expandedSeries - group.key else expandedSeries + group.key
                         }
-                        IconButton(onClick = {
-                            if (isFavorite) {
-                                favoriteUrls.remove(entry.url)
-                                prefs.edit().putStringSet("favorite_stream_urls", favoriteUrls.toSet())
-                                    .remove("favorite_stream_name_${entry.url}").apply()
-                            } else {
-                                favoriteUrls.add(entry.url)
-                                prefs.edit().putStringSet("favorite_stream_urls", favoriteUrls.toSet())
-                                    .putString("favorite_stream_name_${entry.url}", entry.name).apply()
+                    ) {
+                        Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(group.key, color = Color.White)
+                                    Text("${group.value.size} capítulos disponibles", color = Color(0xFFFF6B8A), style = MaterialTheme.typography.labelSmall)
+                                }
+                                Text(if (isExpanded) "−" else "+", color = Color(0xFFFF6B8A), style = MaterialTheme.typography.titleLarge)
                             }
-                        }) {
-                            Icon(if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                contentDescription = "Favorito",
-                                tint = if (isFavorite) Color(0xFFFF1744) else Color(0xFFB9AAB0))
+                            if (isExpanded) {
+                                group.value.forEach { episode ->
+                                    TextButton(
+                                        onClick = {
+                                            currentTitle = episode.name
+                                            player.setMediaItem(MediaItem.fromUri(Uri.parse(episode.url)))
+                                            player.prepare()
+                                            player.playWhenReady = true
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) { Text(episode.name, color = Color.White) }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                items(entries.take(1000), key = { it.url }) { entry ->
+                    val prefs = context.getSharedPreferences("razor_tv_settings", android.content.Context.MODE_PRIVATE)
+                    val favoriteUrls = remember { mutableStateListOf<String>().apply {
+                        addAll(prefs.getStringSet("favorite_stream_urls", emptySet()) ?: emptySet())
+                    } }
+                    val isFavorite = favoriteUrls.contains(entry.url)
+                    Surface(color = Color(0xFF210711), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f).clickable {
+                                currentTitle = entry.name
+                                player.setMediaItem(MediaItem.fromUri(Uri.parse(entry.url)))
+                                player.prepare()
+                                player.playWhenReady = true
+                            }, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(entry.name, color = Color.White)
+                            }
+                            IconButton(onClick = {
+                                if (isFavorite) {
+                                    favoriteUrls.remove(entry.url)
+                                    prefs.edit().putStringSet("favorite_stream_urls", favoriteUrls.toSet())
+                                        .remove("favorite_stream_name_${entry.url}").apply()
+                                } else {
+                                    favoriteUrls.add(entry.url)
+                                    prefs.edit().putStringSet("favorite_stream_urls", favoriteUrls.toSet())
+                                        .putString("favorite_stream_name_${entry.url}", entry.name).apply()
+                                }
+                            }) {
+                                Icon(if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                    contentDescription = "Favorito",
+                                    tint = if (isFavorite) Color(0xFFFF1744) else Color(0xFFB9AAB0))
+                            }
                         }
                     }
                 }
