@@ -34,8 +34,21 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build debug APK
-        run: gradle --no-daemon :app:assembleDebug
+      - name: Build signed release APK when signing key is configured
+        env:
+          RAZOR_KEYSTORE_BASE64: ${{ secrets.RAZOR_KEYSTORE_BASE64 }}
+          RAZOR_KEYSTORE_PASSWORD: ${{ secrets.RAZOR_KEYSTORE_PASSWORD }}
+          RAZOR_KEY_ALIAS: ${{ secrets.RAZOR_KEY_ALIAS }}
+          RAZOR_KEY_PASSWORD: ${{ secrets.RAZOR_KEY_PASSWORD }}
+        run: |
+          if [ -n "$RAZOR_KEYSTORE_BASE64" ]; then
+            echo "$RAZOR_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/razor-tv-release.jks"
+            export RAZOR_KEYSTORE_PATH="$RUNNER_TEMP/razor-tv-release.jks"
+            gradle --no-daemon :app:assembleRelease
+          else
+            echo "Signing secrets are not configured; building a debug APK for testing only."
+            gradle --no-daemon :app:assembleDebug
+          fi
 
       - name: Publish direct APK download
         uses: softprops/action-gh-release@v2
@@ -43,7 +56,7 @@ jobs:
           tag_name: testing
           name: Razor TV - última build de prueba
           prerelease: true
-          files: app/build/outputs/apk/debug/app-debug.apk
+          files: app/build/outputs/apk/*/*.apk
           overwrite_files: true
 
 # Build trigger: compile fix for PlayerView assignment.
