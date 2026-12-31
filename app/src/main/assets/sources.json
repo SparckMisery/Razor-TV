@@ -36,6 +36,19 @@
       ]
     },
     {
+      "id": "nexonic-mexico-official",
+      "name": "Nexonic · canales gratuitos oficiales de México",
+      "type": "m3u",
+      "url": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/countries/mx.m3u",
+      "enabled": true,
+      "language": "es",
+      "languageVerified": false,
+      "rightsBasis": "La página de países de Nexonic declara que estas listas contienen solo canales que el propio emisor ofrece gratuitamente desde sus servidores.",
+      "scope": [
+        "live"
+      ]
+    },
+    {
       "id": "nexonic-spanish-official",
       "name": "Nexonic · canales en español (solo tier oficial)",
       "type": "m3u",
