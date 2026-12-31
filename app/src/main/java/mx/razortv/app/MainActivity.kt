@@ -47,8 +47,6 @@ private val sampleItems = listOf(
     CatalogItem("Cine clásico", "Películas", "Espacio para películas clásicas de dominio público o con distribución autorizada en México.", "CLÁSICOS"),
     CatalogItem("Aventura y acción", "Películas", "Colección de títulos que se incorporarán cuando se verifiquen sus derechos y disponibilidad.", "ACCIÓN"),
     CatalogItem("Series en español", "Series", "Sección preparada para series gratuitas y autorizadas.", "SERIES"),
-    CatalogItem("Anime doblado", "Anime", "Prioridad para doblaje latino y subtítulos en español cuando estén disponibles.", "ANIME"),
-    CatalogItem("Anime subtitulado", "Anime", "Catálogo por temporadas con fuentes verificadas.", "SUBTITULADO"),
     CatalogItem("Documentales", "Series", "Documentales culturales, históricos y educativos de acceso autorizado.", "CULTURA")
 )
 
@@ -168,6 +166,8 @@ private fun RazorTvApp() {
                                 }
                             }
                         }
+                        Spacer(Modifier.height(12.dp))
+                        AnimePlaylistManager()
                     } else {
                         Text(selectedSection, modifier = Modifier.padding(start = 18.dp, top = 18.dp, bottom = 12.dp),
                             color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
@@ -180,6 +180,9 @@ private fun RazorTvApp() {
                     ) {
                         if (selectedSection == "TV en vivo") {
                             item { PlaylistPlayerScreen("TV en vivo") }
+                        }
+                        if (selectedSection == "Anime") {
+                            item { PlaylistPlayerScreen("Anime") }
                         }
                         if (selectedSection == "Películas" || selectedSection == "Series") {
                             item { PlaylistPlayerScreen(selectedSection) }
@@ -290,5 +293,65 @@ private fun DetailScreen(item: CatalogItem, isFavorite: Boolean, onBack: () -> U
         Spacer(Modifier.height(12.dp))
         Text("El contenido y sus enlaces se añadirán únicamente después de verificar que sean públicos, funcionales y autorizados para México.",
             color = Muted, fontSize = 11.sp)
+    }
+}
+
+
+@Composable
+private fun AnimePlaylistManager() {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("razor_tv_settings", Context.MODE_PRIVATE) }
+    var playlistUrl by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+    var playlists by remember {
+        mutableStateOf((prefs.getStringSet("custom_anime_playlists", emptySet()) ?: emptySet()).toList())
+    }
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+            .background(Surface, RoundedCornerShape(14.dp)).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text("Tus listas M3U de anime", color = Color.White, fontWeight = FontWeight.Bold)
+        Text("Agrega una URL M3U/M3U8 que tengas autorización para usar. Aparecerá en la sección Anime.",
+            color = Muted, fontSize = 11.sp)
+        OutlinedTextField(
+            value = playlistUrl,
+            onValueChange = { playlistUrl = it.trim() },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("https://servidor/lista.m3u") },
+            singleLine = true,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Red, unfocusedBorderColor = Color(0xFF59404A),
+                focusedTextColor = Color.White, unfocusedTextColor = Color.White
+            )
+        )
+        Button(
+            onClick = {
+                val url = playlistUrl.trim()
+                if (!(url.startsWith("https://", true) || url.startsWith("http://", true))) {
+                    message = "Introduce una URL que empiece por http:// o https://."
+                } else if (playlists.contains(url)) {
+                    message = "Esa lista ya está agregada."
+                } else {
+                    playlists = playlists + url
+                    prefs.edit().putStringSet("custom_anime_playlists", playlists.toSet()).apply()
+                    playlistUrl = ""
+                    message = "Lista guardada. Abre Anime para cargar sus capítulos."
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = Red)
+        ) { Text("Agregar lista") }
+        if (message.isNotBlank()) Text(message, color = Blue, fontSize = 11.sp)
+        playlists.forEach { url ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(url, color = Muted, fontSize = 10.sp, modifier = Modifier.weight(1f), maxLines = 2)
+                TextButton(onClick = {
+                    playlists = playlists.filterNot { it == url }
+                    prefs.edit().putStringSet("custom_anime_playlists", playlists.toSet()).apply()
+                    message = "Lista eliminada."
+                }) { Text("Quitar", color = Red) }
+            }
+        }
     }
 }
