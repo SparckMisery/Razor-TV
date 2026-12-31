@@ -62,10 +62,6 @@ internal fun PlaylistPlayerScreen(section: String) {
         when (section) {
             "TV en vivo" -> listOf(
                 PlaylistSource(
-                    "Canal Once · señal internacional oficial",
-                    "https://vivo.canaloncelive.tv/secureoncedos/oncedigital/playlist.m3u8"
-                ),
-                PlaylistSource(
                     "Canales en español · Nexonic (solo tier oficial)",
                     "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/languages/es.m3u",
                     officialLiveOnly = true
@@ -92,6 +88,13 @@ internal fun PlaylistPlayerScreen(section: String) {
         status = "Conectando con ${sources.size} fuente(s)…"
         val result = withContext(Dispatchers.IO) {
             val loaded = mutableListOf<PlaylistEntry>()
+            if (section == "TV en vivo") {
+                loaded.add(PlaylistEntry(
+                    "Canal Once · señal internacional",
+                    "https://vivo.canaloncelive.tv/secureoncedos/oncedigital/playlist.m3u8",
+                    "Canal Once · señal internacional oficial"
+                ))
+            }
             val errors = mutableListOf<String>()
             sources.forEach { source ->
                 runCatching {
@@ -137,7 +140,7 @@ internal fun PlaylistPlayerScreen(section: String) {
                     errors.add("${source.name}: ${it.message ?: "error de conexión"}")
                 }
             }
-            loaded.distinctBy { it.url }.take(1500) to errors
+            loaded.distinctBy { it.url }.take(1000) to errors
         }
         entries = result.first
         val count = result.first.size
@@ -194,7 +197,7 @@ internal fun PlaylistPlayerScreen(section: String) {
                 style = MaterialTheme.typography.bodySmall
             )
         }
-        entries.forEach { entry ->
+        entries.take(180).forEach { entry ->
             Surface(
                 color = Color(0xFF210711),
                 shape = RoundedCornerShape(10.dp),
