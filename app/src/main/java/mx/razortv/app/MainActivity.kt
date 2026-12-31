@@ -350,8 +350,8 @@ private fun AnimePlaylistManager() {
                 TextButton(onClick = {
                     playlists = playlists.filterNot { it == url }
                     prefs.edit().putStringSet("custom_anime_playlists", playlists.toSet()).apply()
-                    message = "Lista eliminada."
-                }) { Text("Quitar", color = Red) }
+                    message = "Lista eliminada. Ya no se cargará en Anime."
+                }) { Text("Eliminar", color = Red) }
             }
             }
         }
