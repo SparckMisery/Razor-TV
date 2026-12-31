@@ -93,6 +93,9 @@ internal fun PlaylistPlayerScreen(section: String) {
                     "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/vod/series.m3u"
                 )
             )
+            "Anime" -> (context.getSharedPreferences("razor_tv_settings", android.content.Context.MODE_PRIVATE)
+                .getStringSet("custom_anime_playlists", emptySet()) ?: emptySet())
+                .mapIndexed { index, url -> PlaylistSource("Tu lista de anime ${index + 1}", url) }
             else -> emptyList()
         }
     }
@@ -174,6 +177,7 @@ internal fun PlaylistPlayerScreen(section: String) {
             when (section) {
                 "TV en vivo" -> "CANALES EN VIVO"
                 "Películas" -> "PELÍCULAS GRATUITAS"
+                "Anime" -> "ANIME · TUS LISTAS M3U"
                 else -> "SERIES GRATUITAS"
             },
             color = Color.White,
