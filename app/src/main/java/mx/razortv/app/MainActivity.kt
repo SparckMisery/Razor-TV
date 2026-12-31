@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -23,6 +24,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -120,11 +122,13 @@ private fun RazorTvApp() {
                     Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Image(painter = painterResource(id = R.drawable.ic_razor_tv), contentDescription = "Logo Razor TV", modifier = Modifier.size(54.dp))
+                    Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text("RAZOR", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
                         Text("TV", color = Red, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 5.sp)
                     }
-                    Text("v0.8", color = Blue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("v0.10", color = Blue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
 
                 if (selectedItem == null) {
