@@ -10,8 +10,8 @@ android {
         applicationId = "mx.razortv.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.9"
+        versionCode = 8
+        versionName = "0.10"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -20,8 +20,20 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+    signingConfigs {
+        create("release") {
+            val storePath = System.getenv("RAZOR_KEYSTORE_PATH")
+            if (!storePath.isNullOrBlank()) {
+                storeFile = file(storePath)
+                storePassword = System.getenv("RAZOR_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RAZOR_KEY_ALIAS")
+                keyPassword = System.getenv("RAZOR_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
