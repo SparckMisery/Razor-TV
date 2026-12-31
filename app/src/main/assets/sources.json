@@ -19,7 +19,9 @@
       "unlicensed movie or series VOD links",
       "streams requiring circumvention of geographic or subscription controls"
     ],
-    "languageRule": "Do not label a stream Latin American Spanish unless the audio or subtitle track is confirmed. Unknown language remains unverified."
+    "languageRule": "Do not label a stream Latin American Spanish unless the audio or subtitle track is confirmed. Unknown language remains unverified.",
+    "playbackRule": "Direct playback inside Razor TV only. Do not embed YouTube or open external apps or browser pages.",
+    "animeRule": "Only add anime episodes when the rights holder or a verifiable open licence permits direct in-app playback; metadata alone is not a video source."
   },
   "sources": [
     {
