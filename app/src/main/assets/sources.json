@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "languagePriority": ["es-419", "es-MX", "es", "und"],
+  "policy": {
+    "allowOnly": [
+      "broadcaster-authorized free streams",
+      "official FAST channels",
+      "public-domain works",
+      "open-licensed works",
+      "user-provided playlists for which the user has distribution or access rights"
+    ],
+    "deny": [
+      "subscription-only premium channels redistributed without authorization",
+      "unlicensed movie or series VOD links",
+      "streams requiring circumvention of geographic or subscription controls"
+    ],
+    "languageRule": "Do not label a stream Latin American Spanish unless the audio or subtitle track is confirmed. Unknown language remains unverified."
+  },
+  "sources": [
+    {
+      "id": "free-tv-community",
+      "name": "Free-TV IPTV",
+      "type": "m3u",
+      "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8",
+      "enabled": true,
+      "language": "und",
+      "languageVerified": false,
+      "rightsBasis": "Project states that it includes only channels officially provided free to everyone and excludes paid channels.",
+      "scope": ["live"],
+      "review": "Validate individual channel owner, country restrictions and playback before surfacing."
+    },
+    {
+      "id": "nexonic-verified",
+      "name": "Nexonic Verified",
+      "type": "m3u",
+      "url": "https://nexonic-technologies.github.io/nexonic-iptv/playlists/verified.m3u",
+      "enabled": true,
+      "language": "und",
+      "languageVerified": false,
+      "rightsBasis": "Project describes its published sources as openly licensed and its verified list as recently checked.",
+      "scope": ["live"],
+      "review": "Filter by confirmed Spanish audio/subtitles and verify availability from Mexico."
+    },
+    {
+      "id": "nexonic-public-domain-movies",
+      "name": "Nexonic Open Movies",
+      "type": "m3u",
+      "url": "https://nexonic-technologies.github.io/nexonic-iptv/playlists/vod/movies.m3u",
+      "enabled": true,
+      "language": "und",
+      "languageVerified": false,
+      "rightsBasis": "Project describes this VOD list as public-domain and open-licensed films.",
+      "scope": ["movies"],
+      "review": "Check each title's licence and Spanish audio/subtitle tracks."
+    },
+    {
+      "id": "nexonic-open-series",
+      "name": "Nexonic Open Series",
+      "type": "m3u",
+      "url": "https://nexonic-technologies.github.io/nexonic-iptv/playlists/vod/series.m3u",
+      "enabled": true,
+      "language": "und",
+      "languageVerified": false,
+      "rightsBasis": "Project describes this VOD list as public-domain and open-licensed series.",
+      "scope": ["series"],
+      "review": "Check each title's licence and Spanish audio/subtitle tracks."
+    },
+    {
+      "id": "iptv-org-mexico-review",
+      "name": "IPTV-org Mexico candidate",
+      "type": "m3u",
+      "url": "https://iptv-org.github.io/iptv/countries/mx.m3u",
+      "enabled": false,
+      "language": "es",
+      "languageVerified": false,
+      "rightsBasis": "Community-submitted public stream links; destination authorization is not guaranteed by the repository.",
+      "scope": ["live"],
+      "review": "Disabled pending channel-by-channel rights and stream verification."
+    },
+    {
+      "id": "iptv-org-spanish-review",
+      "name": "IPTV-org Spanish candidate",
+      "type": "m3u",
+      "url": "https://iptv-org.github.io/iptv/languages/spa.m3u",
+      "enabled": false,
+      "language": "es",
+      "languageVerified": false,
+      "rightsBasis": "Community-submitted public stream links; destination authorization is not guaranteed by the repository.",
+      "scope": ["live"],
+      "review": "Disabled pending channel-by-channel rights, Latin American audio and stream verification."
+    }
+  ],
+  "metadataProviders": [
+    {
+      "id": "anilist",
+      "name": "AniList",
+      "type": "graphql",
+      "url": "https://graphql.anilist.co",
+      "enabled": true,
+      "provides": ["anime metadata", "popularity", "synopsis", "cover art"],
+      "doesNotProvide": ["video streams", "proof of Spanish dubbing", "regional playback rights"]
+    }
+  ]
+}
