@@ -173,7 +173,7 @@ internal fun PlaylistPlayerScreen(section: String) {
 
     Column(Modifier.fillMaxSize().background(Color(0xFF100309)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(when (section) { "TV en vivo" -> "CANALES EN VIVO"; "Películas" -> "PELÍCULAS · 2000+"; "Anime" -> "ANIME · TUS LISTAS M3U"; else -> "SERIES · 2000+" }, color = Color.White, style = MaterialTheme.typography.titleLarge)
-        AndroidView(factory = { ctx -> PlayerView(ctx).apply { player = player; useController = true; setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING) } }, update = { it.player = player }, modifier = Modifier.fillMaxWidth().height(210.dp))
+        AndroidView(factory = { ctx -> PlayerView(ctx).apply { this.player = player; useController = true; setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING) } }, update = { it.player = player }, modifier = Modifier.fillMaxWidth().height(210.dp))
         Text(currentTitle, color = Color.White, style = MaterialTheme.typography.titleMedium)
         Text(status, color = Color(0xFFB9AAB0), style = MaterialTheme.typography.bodySmall)
         if (loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = Color(0xFFFF1744))
