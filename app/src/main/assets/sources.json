@@ -69,10 +69,10 @@
       "name": "Películas con licencias abiertas · 2000–2009",
       "type": "m3u",
       "url": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/vod/decades/2000s.m3u",
-      "enabled": true,
+      "enabled": false,
       "language": "und",
       "languageVerified": false,
-      "rightsBasis": "Solo se aceptan entradas Free VOD con licencia declarada por elemento.",
+      "rightsBasis": "Desactivada: el catálogo anterior no cumplía los requisitos de relevancia, idioma confirmado y selección solicitada. No reactivar sin fuente autorizada para México.",
       "scope": [
         "movies"
       ]
@@ -82,10 +82,10 @@
       "name": "Películas con licencias abiertas · 2010–2019",
       "type": "m3u",
       "url": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/vod/decades/2010s.m3u",
-      "enabled": true,
+      "enabled": false,
       "language": "und",
       "languageVerified": false,
-      "rightsBasis": "Solo se aceptan entradas Free VOD con licencia declarada por elemento.",
+      "rightsBasis": "Desactivada: el catálogo anterior no cumplía los requisitos de relevancia, idioma confirmado y selección solicitada. No reactivar sin fuente autorizada para México.",
       "scope": [
         "movies"
       ]
@@ -95,10 +95,10 @@
       "name": "Películas con licencias abiertas · 2020–2029",
       "type": "m3u",
       "url": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/vod/decades/2020s.m3u",
-      "enabled": true,
+      "enabled": false,
       "language": "und",
       "languageVerified": false,
-      "rightsBasis": "Solo se aceptan entradas Free VOD con licencia declarada por elemento.",
+      "rightsBasis": "Desactivada: el catálogo anterior no cumplía los requisitos de relevancia, idioma confirmado y selección solicitada. No reactivar sin fuente autorizada para México.",
       "scope": [
         "movies"
       ]
@@ -108,10 +108,10 @@
       "name": "Nexonic · series de dominio público y licencias abiertas",
       "type": "m3u",
       "url": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/vod/series.m3u",
-      "enabled": true,
+      "enabled": false,
       "language": "und",
       "languageVerified": false,
-      "rightsBasis": "La app exige x-tier=free-vod y licencia declarada por elemento; agrupa episodios mediante group-title.",
+      "rightsBasis": "Desactivada: el catálogo anterior no cumplía los requisitos de relevancia, idioma confirmado y selección solicitada. No reactivar sin fuente autorizada para México.",
       "scope": [
         "series"
       ]
