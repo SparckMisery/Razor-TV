@@ -1,6 +1,5 @@
 package mx.razortv.app
 
-import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,16 +22,26 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.URL
 
-private data class PlaylistEntry(val name: String, val url: String)
+private data class PlaylistEntry(
+    val name: String,
+    val url: String,
+    val source: String,
+    val info: String = ""
+)
+
+private data class PlaylistSource(
+    val name: String,
+    val url: String,
+    val officialLiveOnly: Boolean = false
+)
 
 @Composable
-internal fun PlaylistPlayerScreen() {
+internal fun PlaylistPlayerScreen(section: String) {
     val context = LocalContext.current
-    var playlistUrl by remember { mutableStateOf("") }
-    var entries by remember { mutableStateOf(emptyList<PlaylistEntry>()) }
-    var status by remember { mutableStateOf("Pega la dirección de una lista M3U/M3U8 autorizada para cargar sus canales.") }
-    var loading by remember { mutableStateOf(false) }
-    var currentTitle by remember { mutableStateOf("Sin reproducción") }
+    var entries by remember(section) { mutableStateOf(emptyList<PlaylistEntry>()) }
+    var status by remember(section) { mutableStateOf("Conectando con los catálogos…") }
+    var loading by remember(section) { mutableStateOf(true) }
+    var currentTitle by remember { mutableStateOf("Selecciona un contenido") }
 
     val player = remember {
         ExoPlayer.Builder(context).build().apply {
@@ -49,12 +58,115 @@ internal fun PlaylistPlayerScreen() {
         onDispose { player.release() }
     }
 
+    val sources = remember(section) {
+        when (section) {
+            "TV en vivo" -> listOf(
+                PlaylistSource(
+                    "Canal Once · señal internacional oficial",
+                    "https://vivo.canaloncelive.tv/secureoncedos/oncedigital/playlist.m3u8"
+                ),
+                PlaylistSource(
+                    "Canales en español · Nexonic (solo tier oficial)",
+                    "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/languages/es.m3u",
+                    officialLiveOnly = true
+                )
+            )
+            "Películas" -> listOf(
+                PlaylistSource(
+                    "Películas de dominio público y licencias abiertas · Nexonic",
+                    "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/vod/movies.m3u"
+                )
+            )
+            "Series" -> listOf(
+                PlaylistSource(
+                    "Series de dominio público y licencias abiertas · Nexonic",
+                    "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/vod/series.m3u"
+                )
+            )
+            else -> emptyList()
+        }
+    }
+
+    LaunchedEffect(section) {
+        loading = true
+        status = "Conectando con ${sources.size} fuente(s)…"
+        val result = withContext(Dispatchers.IO) {
+            val loaded = mutableListOf<PlaylistEntry>()
+            val errors = mutableListOf<String>()
+            sources.forEach { source ->
+                runCatching {
+                    val parsed = URL(source.url).openConnection().apply {
+                        connectTimeout = 15000
+                        readTimeout = 20000
+                        setRequestProperty("User-Agent", "RazorTV/0.8")
+                    }.getInputStream().bufferedReader().use { reader ->
+                        val found = mutableListOf<PlaylistEntry>()
+                        var title = "Contenido"
+                        var metadata = ""
+                        var tier = ""
+                        var pending = false
+                        reader.forEachLine { raw ->
+                            val line = raw.trim()
+                            when {
+                                line.startsWith("#EXTINF", true) -> {
+                                    pending = true
+                                    title = line.substringAfterLast(",").trim().ifBlank { "Contenido" }
+                                    val attrs = line.substringBeforeLast(",")
+                                    tier = Regex("x-tier=\"([^\"]+)\"", RegexOption.IGNORE_CASE)
+                                        .find(attrs)?.groupValues?.getOrNull(1).orEmpty()
+                                    val group = Regex("group-title=\"([^\"]+)\"", RegexOption.IGNORE_CASE)
+                                        .find(attrs)?.groupValues?.getOrNull(1).orEmpty()
+                                    val licence = Regex("x-licen[cs]e=\"([^\"]+)\"", RegexOption.IGNORE_CASE)
+                                        .find(attrs)?.groupValues?.getOrNull(1).orEmpty()
+                                    metadata = listOf(group, licence).filter { it.isNotBlank() }.joinToString(" · ")
+                                }
+                                pending && line.startsWith("http", true) -> {
+                                    val isCommunity = tier.equals("community", true)
+                                    if (!source.officialLiveOnly || !isCommunity) {
+                                        found.add(PlaylistEntry(title, line, source.name, metadata))
+                                    }
+                                    pending = false
+                                }
+                                line.isNotBlank() && !line.startsWith("#") -> pending = false
+                            }
+                        }
+                        found
+                    }
+                    loaded.addAll(parsed)
+                }.onFailure {
+                    errors.add("${source.name}: ${it.message ?: "error de conexión"}")
+                }
+            }
+            loaded.distinctBy { it.url }.take(1500) to errors
+        }
+        entries = result.first
+        val count = result.first.size
+        status = when {
+            count > 0 && result.second.isEmpty() -> "Listo: $count contenidos conectados automáticamente."
+            count > 0 -> "Se cargaron $count contenidos. Una fuente no respondió."
+            else -> "No se pudieron cargar contenidos. Revisa tu conexión e inténtalo más tarde."
+        }
+        loading = false
+    }
+
     Column(
         Modifier.fillMaxWidth().wrapContentHeight().background(Color(0xFF100309)).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text("REPRODUCTOR", color = Color.White, style = MaterialTheme.typography.titleLarge)
-        Text("Audio optimizado con gestión de foco del sistema y pausa al desconectar audífonos.", color = Color(0xFFFF6B8A), style = MaterialTheme.typography.bodySmall)
+        Text(
+            when (section) {
+                "TV en vivo" -> "CANALES EN VIVO"
+                "Películas" -> "PELÍCULAS GRATUITAS"
+                else -> "SERIES GRATUITAS"
+            },
+            color = Color.White,
+            style = MaterialTheme.typography.titleLarge
+        )
+        Text(
+            "Fuentes integradas. Se cargan automáticamente al abrir esta sección.",
+            color = Color(0xFFFF6B8A),
+            style = MaterialTheme.typography.bodySmall
+        )
         AndroidView(
             factory = { ctx ->
                 PlayerView(ctx).apply {
@@ -67,61 +179,22 @@ internal fun PlaylistPlayerScreen() {
             modifier = Modifier.fillMaxWidth().height(220.dp)
         )
         Text(currentTitle, color = Color.White, style = MaterialTheme.typography.titleMedium)
-        OutlinedTextField(
-            value = playlistUrl,
-            onValueChange = { playlistUrl = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text("URL de lista M3U/M3U8") },
-            placeholder = { Text("https://.../playlist.m3u") },
-            singleLine = true
-        )
-        Button(
-            enabled = playlistUrl.startsWith("https://") || playlistUrl.startsWith("http://"),
-            onClick = {
-                loading = true
-                status = "Cargando lista…"
-            }
-        ) {
-            Text(if (loading) "Cargando…" else "Cargar lista")
-        }
-        LaunchedEffect(loading, playlistUrl) {
-            if (loading) {
-                val result = withContext(Dispatchers.IO) {
-                    runCatching {
-                        URL(playlistUrl).openConnection().apply {
-                            connectTimeout = 12000
-                            readTimeout = 15000
-                            setRequestProperty("User-Agent", "RazorTV/0.7")
-                        }.getInputStream().bufferedReader().use { reader ->
-                            val parsed = mutableListOf<PlaylistEntry>()
-                            var pendingName = "Canal"
-                            reader.forEachLine { line ->
-                                val value = line.trim()
-                                when {
-                                    value.startsWith("#EXTINF", true) -> {
-                                        pendingName = value.substringAfterLast(",").trim().ifBlank { "Canal" }
-                                    }
-                                    value.isNotEmpty() && !value.startsWith("#") &&
-                                        (value.startsWith("https://") || value.startsWith("http://")) -> {
-                                        parsed.add(PlaylistEntry(pendingName, value))
-                                    }
-                                }
-                            }
-                            parsed
-                        }
-                    }
-                }
-                result.onSuccess {
-                    entries = it
-                    status = if (it.isEmpty()) "No se encontraron canales reproducibles en esa lista." else "Se cargaron ${it.size} entradas. Selecciona una para reproducir."
-                }.onFailure {
-                    status = "No se pudo cargar la lista: ${it.message ?: "error de red"}"
-                }
-                loading = false
-            }
-        }
         Text(status, color = Color(0xFFB9AAB0), style = MaterialTheme.typography.bodySmall)
-        entries.take(80).forEach { entry ->
+        if (loading) {
+            LinearProgressIndicator(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFFFF1744),
+                trackColor = Color(0xFF3B1725)
+            )
+        }
+        if (!loading && entries.isEmpty()) {
+            Text(
+                "Las fuentes están configuradas; el servidor no respondió o no publicó elementos disponibles en este momento.",
+                color = Color(0xFFFFB4C1),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+        entries.forEach { entry ->
             Surface(
                 color = Color(0xFF210711),
                 shape = RoundedCornerShape(10.dp),
@@ -132,7 +205,13 @@ internal fun PlaylistPlayerScreen() {
                     player.playWhenReady = true
                 }
             ) {
-                Text(entry.name, color = Color.White, modifier = Modifier.padding(13.dp))
+                Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(entry.name, color = Color.White)
+                    Text(entry.source, color = Color(0xFFFF6B8A), style = MaterialTheme.typography.labelSmall)
+                    if (entry.info.isNotBlank()) {
+                        Text(entry.info, color = Color(0xFFB9AAB0), style = MaterialTheme.typography.labelSmall)
+                    }
+                }
             }
         }
     }
