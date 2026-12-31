@@ -45,3 +45,5 @@ jobs:
           prerelease: true
           files: app/build/outputs/apk/debug/app-debug.apk
           overwrite_files: true
+
+# Build trigger: pinned player, channel favorites and refreshed catalogs.
